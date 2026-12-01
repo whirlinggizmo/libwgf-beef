@@ -19,9 +19,13 @@ PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/as
 PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")"]
 
 [Configs.Debug.wasm32]
+# the program as .js and .wasm only: a .html target would also have emcc write its own page
+TargetName = "$(ProjectName).js"
 PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFilesIfNewer(\"$(ProjectDir)/web/*\", \"$(TargetDir)\")"]
 
 [Configs.Release.wasm32]
+# the program as .js and .wasm only: a .html target would also have emcc write its own page
+TargetName = "$(ProjectName).js"
 # a release page, as libwgf's wgf_app.cmake links one: Closure minifies the JS, and only a
 # browser's environments are kept
 OtherLinkFlags = "$(LinkFlags) --closure=1 -sENVIRONMENT=web,worker"
