@@ -4,3 +4,8 @@ Dependencies = {corlib = "*", Wgf = "*"}
 [Project]
 Name = "Asteroids"
 StartupObject = "Asteroids.Program"
+
+[Configs.Release.wasm32]
+# a release page, as libwgf's wgf_app.cmake links one: Closure minifies the JS, and only a
+# browser's environments are kept
+OtherLinkFlags = "$(LinkFlags) --closure=1 -sENVIRONMENT=web,worker"

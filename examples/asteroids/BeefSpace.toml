@@ -6,3 +6,6 @@ StartupProject = "Asteroids"
 
 [Configs.Headless.Linux64]
 BfOptimizationLevel = "O0"
+
+[Configs.Release.wasm32]
+EmitDebugInfo = "No"
