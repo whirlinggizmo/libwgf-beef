@@ -58,10 +58,14 @@ For wasm32, BeefBuild needs the Emscripten path in its settings (`EmscriptenPath
 ```sh
 cd examples/asteroids
 BeefBuild -config=Headless
-cp -r assets build/Headless_Linux64/Asteroids/        # libwgf reads assets beside the program
 cd build/Headless_Linux64/Asteroids
 LIBWGF_AUTOPILOT=../../../autopilot/playthrough.autopilot ./Asteroids   # wgf_autopilot: PASS
 ```
+
+Each build copies `assets/` beside the program, as libwgf reads them from there, and a web
+build also copies `web/index.html` (libwgf's page for this program). So
+`build/Release_wasm32/Asteroids/` is the site, served as it is by any static server. The copies
+are in `build/`, which git ignores.
 
 `binding/test` builds the same way and prints PASS.
 
@@ -69,6 +73,5 @@ LIBWGF_AUTOPILOT=../../../autopilot/playthrough.autopilot ./Asteroids   # wgf_au
 
 The binding passes its test natively (Linux x64) and as wasm32 under node, and Asteroids flies
 its playthrough headless (0 of 11 expectations failed, 2501 frames). Its web release
-(`-config=Release -platform=wasm32`, served beside its assets with libwgf's
-`share/wgf/wgf_page.html` as index.html) plays in a browser. There is no Windows or macOS
+(`-config=Release -platform=wasm32`) plays in a browser. There is no Windows or macOS
 configuration yet, no hot reload, and no `check.py`.

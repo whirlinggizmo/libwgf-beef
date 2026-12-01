@@ -5,7 +5,24 @@ Dependencies = {corlib = "*", Wgf = "*"}
 Name = "Asteroids"
 StartupObject = "Asteroids.Program"
 
+# Each build puts assets/ beside the program, as libwgf reads them from there
+# (wgf_asset_set_host("assets")); a web build also puts web/index.html (libwgf's page,
+# share/wgf/wgf_page.html, for this program) beside it, so its folder is the site.
+
+[Configs.Debug.Linux64]
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")"]
+
+[Configs.Release.Linux64]
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")"]
+
+[Configs.Headless.Linux64]
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")"]
+
+[Configs.Debug.wasm32]
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFilesIfNewer(\"$(ProjectDir)/web/*\", \"$(TargetDir)\")"]
+
 [Configs.Release.wasm32]
 # a release page, as libwgf's wgf_app.cmake links one: Closure minifies the JS, and only a
 # browser's environments are kept
 OtherLinkFlags = "$(LinkFlags) --closure=1 -sENVIRONMENT=web,worker"
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFilesIfNewer(\"$(ProjectDir)/web/*\", \"$(TargetDir)\")"]
