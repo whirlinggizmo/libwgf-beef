@@ -1,0 +1,6 @@
+FileVersion = 1
+Dependencies = {corlib = "*", Wgf = "*"}
+
+[Project]
+Name = "WgfTest"
+StartupObject = "WgfTest.Program"

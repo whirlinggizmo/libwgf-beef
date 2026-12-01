@@ -1,0 +1,177 @@
+"""The Beef binding: libwgf's C API declared in Beef, written by tools/gen_binding.py from
+libwgf's API (binding/libwgf-api.json). Standard library only.
+
+Beef reads no C headers, so the binding declares everything itself (binding/README.md says
+how each type crosses):
+  - each kind of handle, wgf_handle_t and wgf_color_t as a typealias of uint32, 0 for none;
+  - each struct (the math values) as a [CRepr] struct with the header's fields, so it is
+    laid out as C lays it out;
+  - each enum as a Beef enum over int32, its values also constants in Wgf.Api under their C
+    names, so `using static Wgf.Api;` lets a program write WGF_KEY_SPACE as C does;
+  - each numeric #define as a constant, and each stock color (WGF_COLOR_RED, a call in C) as
+    a property that calls wgf_color_get;
+  - each exported call as a [CLink] extern under its C name;
+  - each `static inline` call (the math) through a C shim, binding/Wgf/wgf_inline.c, which
+    the Wgf project compiles: one exported wrapper a call, named wgfbeef_<name>, which the
+    extern links to. With link-time optimization the wrapper inlines away again.
+Not bound: variadic calls (wgf_log_format) and function-like macros (wgf_log_info, ...).
+A parameter named like a Beef keyword gets a trailing underscore.
+"""
+from pathlib import Path
+
+# C spellings to Beef's: what the headers use (a new one stops the generator, named)
+NUMBERS = {
+    'void': 'void', 'bool': 'bool', 'char': 'char8', 'float': 'float', 'double': 'double',
+    'int': 'int32', 'unsigned int': 'uint32', 'unsigned char': 'uint8', 'size_t': 'uint',
+    'int8_t': 'int8', 'uint8_t': 'uint8', 'int16_t': 'int16', 'uint16_t': 'uint16', 'int32_t': 'int32',
+    'uint32_t': 'uint32', 'int64_t': 'int64', 'uint64_t': 'uint64',
+}
+
+# names Beef reserves, which a parameter can't take
+KEYWORDS = {
+    'abstract', 'alignof', 'alloctype', 'append', 'as', 'asm', 'base', 'box', 'break', 'case', 'catch',
+    'checked', 'class', 'comptype', 'concrete', 'const', 'continue', 'decltype', 'default', 'defer',
+    'delegate', 'delete', 'do', 'else', 'enum', 'explicit', 'extension', 'extern', 'false', 'finally',
+    'fixed', 'for', 'function', 'if', 'implicit', 'in', 'interface', 'internal', 'is', 'isconst', 'let',
+    'mixin', 'mut', 'namespace', 'new', 'null', 'nullable', 'offsetof', 'operator', 'out', 'override',
+    'params', 'private', 'protected', 'public', 'readonly', 'ref', 'repeat', 'rettype', 'return', 'scope',
+    'sealed', 'sizeof', 'static', 'strideof', 'struct', 'switch', 'this', 'throw', 'true', 'try',
+    'typealias', 'typeof', 'unchecked', 'unsafe', 'using', 'var', 'virtual', 'volatile', 'where', 'while',
+}
+
+SHIM_PREFIX = 'wgfbeef_'
+
+
+class BeefError(Exception):
+    pass
+
+
+def beef_type(spelling, api, where):
+    """A C type as the header spells it, in Beef: libwgf's own names kept, numbers mapped,
+    `const` dropped (Beef has no const pointee), pointers carried."""
+    text = spelling.strip().replace('const ', '').replace(' const', '')
+    stars = text.count('*')
+    base = text.replace('*', '').strip()
+    if base in api.typedefs or base in api.structs or base in api.enums:
+        name = base
+    elif base in NUMBERS:
+        name = NUMBERS[base]
+    else:
+        raise BeefError(f'{where}: no Beef type for C type `{spelling}`')
+    return name + '*' * stars
+
+
+def c_type(spelling):
+    """A C type as the shim writes it: the header's spelling, tidied."""
+    return ' '.join(spelling.split())
+
+
+def doc_lines(doc, indent):
+    return ''.join(f'{indent}/// {line}'.rstrip() + '\n' for line in doc.strip().splitlines()) if doc.strip() else ''
+
+
+def param_name(name):
+    return name + '_' if name in KEYWORDS else name
+
+
+def bindable(fn):
+    return (not fn.variadic) and (fn.static or fn.exported)
+
+
+def write_beef(api, mark):
+    """binding/Wgf/src/Wgf.bf's text."""
+    out = [f'// {mark}\n',
+           '//\n',
+           "// libwgf's C API for Beef (tools/beefbinding.py says how it is declared). A program depends on\n",
+           "// the Wgf project and writes `using Wgf; using static Wgf.Api;` to call libwgf by its C names.\n\n",
+           'using System;\n\n',
+           'namespace Wgf;\n\n',
+           '// ---- types: each kind of handle a uint32, 0 for none ----\n\n']
+    for name, (target, _header) in api.typedefs.items():
+        doc = doc_lines(api.type_docs.get(name, ''), '')
+        if '(' in target:  # a function pointer: only void (*)(void *) so far
+            if target.replace(' ', '') != 'void(*)(void*)':
+                raise BeefError(f'{name}: no Beef type for function pointer `{target}`')
+            out.append(f'{doc}public typealias {name} = function void(void* user);\n')
+        elif target in api.typedefs:
+            out.append(f'{doc}public typealias {name} = {target};\n')
+        elif target in NUMBERS:
+            out.append(f'{doc}public typealias {name} = {NUMBERS[target]};\n')
+        else:
+            raise BeefError(f'{name}: no Beef type for typedef target `{target}`')
+
+    out.append('\n// ---- the math values, laid out as C lays them out ----\n')
+    for name, struct in api.structs.items():
+        out.append('\n' + doc_lines(struct.get('doc', ''), ''))
+        out.append(f'[CRepr]\npublic struct {name}\n{{\n')
+        for field in struct['fields']:
+            t = beef_type(field['type'], api, f'{name}.{field["name"]}')
+            if field['count'] > 0:
+                t = f'{t}[{field["count"]}]'
+            out.append(f'\tpublic {t} {field["name"]};\n')
+        out.append('}\n')
+
+    out.append('\n// ---- enums: over int32, as C passes them ----\n')
+    for name, enum in api.enums.items():
+        out.append('\n' + doc_lines(api.type_docs.get(name, '') or enum.doc, ''))
+        out.append(f'[AllowDuplicates]\npublic enum {name} : int32\n{{\n')
+        for value, number in enum.values:
+            out.append(f'\t{value} = {number},\n')
+        out.append('}\n')
+
+    out.append('\n/// libwgf\'s calls, constants and stock colors under their C names.\n')
+    out.append('public static class Api\n{\n')
+    out.append('\t// ---- each enum value, under its C name ----\n')
+    for name, enum in api.enums.items():
+        for value, _number in enum.values:
+            out.append(f'\tpublic const {name} {value} = .{value};\n')
+    out.append('\n\t// ---- numeric #defines, and the stock colors ----\n')
+    for name, (value, _header) in api.defines.items():
+        value = value.strip()
+        if value.isdigit():
+            out.append(f'\tpublic const int32 {name} = {value};\n')
+        elif value.startswith('wgf_color_get(') and value.endswith(')'):
+            stock = value[len('wgf_color_get('):-1]
+            if stock not in api.enum_values:
+                raise BeefError(f'{name}: {stock} is no enum value')
+            out.append(f'\tpublic static wgf_color_t {name} => wgf_color_get(.{stock});\n')
+
+    by_header = {}
+    for name, fn in api.functions.items():
+        by_header.setdefault(fn.header, []).append((fn.place, name))
+    for header in api.headers:
+        items = sorted(by_header.get(header, []))
+        if not items:
+            continue
+        out.append(f'\n\t// ---- {Path(header).name} ----\n')
+        for _, name in items:
+            fn = api.functions[name]
+            if not bindable(fn):
+                continue
+            out.append('\n' + doc_lines(fn.doc, '\t'))
+            params = ', '.join(f'{beef_type(p.type, api, name)} {param_name(p.name)}' for p in fn.params)
+            returns = beef_type(fn.returns, api, name)
+            link = f'[LinkName("{SHIM_PREFIX}{name[len("wgf_"):]}")]' if fn.static else '[CLink]'
+            out.append(f'\t{link}\n\tpublic static extern {returns} {name}({params});\n')
+    out.append('}\n')
+    return ''.join(out)
+
+
+def write_shim(api, mark):
+    """binding/Wgf/wgf_inline.c's text: each `static inline` call, exported."""
+    out = [f'// {mark}\n',
+           '//\n',
+           "// libwgf's `static inline` calls (the math) exported, one wrapper each, for the Beef binding's\n",
+           '// externs to link to (tools/beefbinding.py). Compiled with a staged variant\'s include/.\n\n']
+    for header in api.headers:
+        out.append(f'#include <{Path(header).name}>\n')
+    out.append('\n')
+    for name, fn in api.functions.items():
+        if not (fn.static and bindable(fn)):
+            continue
+        params = ', '.join(f'{c_type(p.type)} {p.name}' for p in fn.params) or 'void'
+        args = ', '.join(p.name for p in fn.params)
+        returns = c_type(fn.returns)
+        body = f'{name}({args});' if returns == 'void' else f'return {name}({args});'
+        out.append(f'{returns} {SHIM_PREFIX}{name[len("wgf_"):]}({params}) {{ {body} }}\n')
+    return ''.join(out)

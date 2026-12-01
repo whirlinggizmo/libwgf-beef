@@ -1,0 +1,5 @@
+build/
+recovery/
+__pycache__/
+BeefSpace_User.toml
+*.bfuser

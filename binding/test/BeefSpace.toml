@@ -1,0 +1,8 @@
+FileVersion = 1
+Projects = {WgfTest = {Path = "."}, Wgf = {Path = "../Wgf"}}
+
+[Workspace]
+StartupProject = "WgfTest"
+
+[Configs.Headless.Linux64]
+BfOptimizationLevel = "O0"
