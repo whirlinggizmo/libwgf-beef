@@ -68,6 +68,7 @@ LIBWGF_AUTOPILOT=../../../autopilot/playthrough.autopilot ./Asteroids   # wgf_au
 ## Status
 
 The binding passes its test natively (Linux x64) and as wasm32 under node, and Asteroids flies
-its playthrough headless (0 of 11 expectations failed, 2501 frames). Its web release builds
-(`-config=Release -platform=wasm32`) but hasn't been run in a browser yet. There is no Windows or
-macOS configuration yet, no hot reload, and no `check.py`.
+its playthrough headless (0 of 11 expectations failed, 2501 frames). Its web release
+(`-config=Release -platform=wasm32`, served beside its assets with libwgf's
+`share/wgf/wgf_page.html` as index.html) plays in a browser. There is no Windows or macOS
+configuration yet, no hot reload, and no `check.py`.
