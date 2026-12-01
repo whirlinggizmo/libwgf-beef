@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """The Beef binding, written by tools/beefbinding.py from libwgf's API: binding/libwgf-api.json,
-a copy of a staged libwgf variant's share/wgf/libwgf-api.json, the libwgf the binding is
-pinned to. It writes binding/Wgf/src/Wgf.bf (the declarations) and binding/Wgf/wgf_inline.c
+a copy of libwgf's libwgf-api.json (at the top of a libwgf release, or a checkout's dist/),
+the libwgf the binding is pinned to. It writes binding/Wgf/src/Wgf.bf (the declarations) and binding/Wgf/wgf_inline.c
 (the `static inline` calls, exported for them).
 
-Needs no libwgf at all to regenerate from the pinned copy; a staged variant (libwgf's
-tools/stage_variant.py) to move the pin.
+Needs no libwgf at all to regenerate from the pinned copy; a libwgf install location (WGF_HOME)
+to move the pin.
 
     tools/gen_binding.py                                     the binding from the pinned API
-    tools/gen_binding.py --wgf <libwgf>/out/linux-x64/debug  pin that variant's API, then that
-    tools/gen_binding.py [--wgf <variant>] --check           exit 1 if any of them is stale
+    tools/gen_binding.py --wgf "$WGF_HOME"             pin that folder's API, then that
+    tools/gen_binding.py [--wgf "$WGF_HOME"] --check   exit 1 if any of them is stale
 
 Adapted from libwgf-zenc's tools/gen_binding.py. Python 3, standard library only.
 """
@@ -61,16 +61,17 @@ def load(path):
 
 
 def staged(wgf):
-    """A staged variant's libwgf-api.json."""
-    path = os.path.join(wgf, 'share', 'wgf', 'libwgf-api.json')
+    """A libwgf's libwgf-api.json."""
+    path = os.path.join(wgf, 'libwgf-api.json')
     if not os.path.exists(path):
-        raise SystemExit(f'gen_binding.py: no share/wgf/libwgf-api.json in {wgf}: is it a staged libwgf variant?')
+        raise SystemExit(f'gen_binding.py: {wgf} does not appear to be a valid libwgf install location: '
+                         'libwgf-api.json not found')
     return path
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--wgf', help='a staged libwgf variant: pin its share/wgf/libwgf-api.json first '
+    ap.add_argument('--wgf', help='a libwgf install location (WGF_HOME): pin its libwgf-api.json first '
                                   '(with --check: compare it with the pinned copy)')
     ap.add_argument('--check', action='store_true', help='write nothing: exit 1 if the files are stale')
     args = ap.parse_args()

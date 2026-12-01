@@ -6,22 +6,23 @@ Name = "Asteroids"
 StartupObject = "Asteroids.Program"
 
 # Each build puts assets/ beside the program, as libwgf reads them from there
-# (wgf_asset_set_host("assets")); a web build also puts web/index.html (libwgf's page,
-# share/wgf/wgf_page.html, for this program) beside it, so its folder is the site.
+# (wgf_asset_set_host("assets")), and libwgf's THIRD_PARTY_NOTICES.md, which ships with a
+# program built with libwgf, as libwgf-THIRD_PARTY_NOTICES.md. A web build also puts
+# web/index.html (libwgf's web/page.html, for this program) beside it, so its folder is the site.
 
 [Configs.Debug.Linux64]
-PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")"]
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
 
 [Configs.Release.Linux64]
-PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")"]
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
 
 [Configs.Headless.Linux64]
-PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")"]
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
 
 [Configs.Debug.wasm32]
 # the program as .js and .wasm only: a .html target would also have emcc write its own page
 TargetName = "$(ProjectName).js"
-PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFilesIfNewer(\"$(ProjectDir)/web/*\", \"$(TargetDir)\")"]
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFilesIfNewer(\"$(ProjectDir)/web/*\", \"$(TargetDir)\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
 
 [Configs.Release.wasm32]
 # the program as .js and .wasm only: a .html target would also have emcc write its own page
@@ -29,4 +30,4 @@ TargetName = "$(ProjectName).js"
 # a release page, as libwgf's wgf_app.cmake links one: Closure minifies the JS, and only a
 # browser's environments are kept
 OtherLinkFlags = "$(LinkFlags) --closure=1 -sENVIRONMENT=web,worker"
-PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFilesIfNewer(\"$(ProjectDir)/web/*\", \"$(TargetDir)\")"]
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFilesIfNewer(\"$(ProjectDir)/web/*\", \"$(TargetDir)\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]

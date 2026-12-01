@@ -5,29 +5,36 @@ Name = "Wgf"
 TargetType = "BeefLib"
 
 # libwgf's C API (src/Wgf.bf), and what a program that depends on this needs to link it: the
-# shim for libwgf's static inline calls (wgf_inline.c, compiled here), a staged libwgf
-# variant's libwgf.a, and what that platform's libwgf links (its share/wgf/cmake/wgf_app.cmake).
+# shim for libwgf's static inline calls (wgf_inline.c, compiled here), libwgf's libwgf.a for
+# the platform and variant, and what that platform's libwgf links (cmake/wgf_app.cmake).
 #
-# The variant is WGF_OUT (a staged folder, <libwgf>/out/<platform>/<variant>), or by default a
-# libwgf checkout beside this repo: Debug and Release take its debug and release variants,
-# Headless (Linux, no window or GPU) its debug-headless one.
+# libwgf is WGF_HOME, which must be set: an unpacked libwgf release, or a checkout's staged
+# dist/. Debug and Release take its debug and release variants, Headless (Linux, no window or
+# GPU) its debug-headless one.
+#
+# Each config's first PreBuildCmd, tools/need_wgf.py, says when WGF_HOME is unset, isn't a
+# libwgf install location, or lacks the config's variant. BeefBuild can't say it: $(Env NAME) of an unset
+# variable is an empty string, not an error (Beef's IDEApp.bf, on purpose since its commit
+# d24566fe), and no build command tests a variable. BeefBuild carries on after a failed
+# command, so the compile and link errors follow that message; the default in
+# $(Env WGF_HOME "WGF_HOME-is-not-set") is there to make their paths say why too.
 
 [Configs.Debug.Linux64]
-PreBuildCmds = ["cc -std=c11 -g -O0 -fPIC -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_OUT \"$(ProjectDir)/../../../libwgf/out/linux-x64/debug\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
-OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_OUT \"$(ProjectDir)/../../../libwgf/out/linux-x64/debug\")/lib/libwgf.a\" -lX11 -lXi -lXcursor -lXrandr -lGL -lasound -lpthread -ldl -lm"
+PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" linux-x64/debug", "cc -std=c11 -g -O0 -fPIC -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
+OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/debug/libwgf.a\" -lX11 -lXi -lXcursor -lXrandr -lGL -lasound -lpthread -ldl -lm"
 
 [Configs.Release.Linux64]
-PreBuildCmds = ["cc -std=c11 -O2 -fPIC -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_OUT \"$(ProjectDir)/../../../libwgf/out/linux-x64/release\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
-OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_OUT \"$(ProjectDir)/../../../libwgf/out/linux-x64/release\")/lib/libwgf.a\" -lX11 -lXi -lXcursor -lXrandr -lGL -lasound -lpthread -ldl -lm"
+PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" linux-x64/release", "cc -std=c11 -O2 -fPIC -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
+OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/release/libwgf.a\" -lX11 -lXi -lXcursor -lXrandr -lGL -lasound -lpthread -ldl -lm"
 
 [Configs.Headless.Linux64]
-PreBuildCmds = ["cc -std=c11 -g -O0 -fPIC -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_OUT \"$(ProjectDir)/../../../libwgf/out/linux-x64/debug-headless\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
-OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_OUT \"$(ProjectDir)/../../../libwgf/out/linux-x64/debug-headless\")/lib/libwgf.a\" -lpthread -ldl -lm"
+PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" linux-x64/debug-headless", "cc -std=c11 -g -O0 -fPIC -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
+OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/debug-headless/libwgf.a\" -lpthread -ldl -lm"
 
 [Configs.Debug.wasm32]
-PreBuildCmds = ["$(EmccPath) -std=c11 -g -O0 -msimd128 -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_OUT \"$(ProjectDir)/../../../libwgf/out/wasm32/debug\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
-OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_OUT \"$(ProjectDir)/../../../libwgf/out/wasm32/debug\")/lib/libwgf.a\" -msimd128 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=524288"
+PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" wasm32/debug", "$(EmccPath) -std=c11 -g -O0 -msimd128 -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
+OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/wasm32/debug/libwgf.a\" -msimd128 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=524288"
 
 [Configs.Release.wasm32]
-PreBuildCmds = ["$(EmccPath) -std=c11 -Oz -flto -msimd128 -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_OUT \"$(ProjectDir)/../../../libwgf/out/wasm32/release\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
-OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_OUT \"$(ProjectDir)/../../../libwgf/out/wasm32/release\")/lib/libwgf.a\" -msimd128 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=524288 -flto"
+PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" wasm32/release", "$(EmccPath) -std=c11 -Oz -flto -msimd128 -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
+OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/wasm32/release/libwgf.a\" -msimd128 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=524288 -flto"
