@@ -1,16 +1,16 @@
 # libwgf-beef
 
 libwgf's [Beef](https://www.beeflang.org/) binding: [libwgf](https://github.com/whirlinggizmo/libwgf)
-from Beef, in a repo of its own (libwgf knows nothing of it). Laid out after libwgf-daslang and
+from Beef, in a repo of its own (libwgf doesn't know about it). Laid out after libwgf-daslang and
 libwgf-zenc.
 
 - **The binding** (`binding/Wgf/`): a Beef library project with libwgf's whole C API under its C
-  names (`src/Wgf.bf`), and what a program needs to link it. A program depends on the `Wgf`
+  names (`src/Wgf.bf`), and what an application requires to link it. An application depends on the `Wgf`
   project and writes `using Wgf; using static Wgf.Api;`.
 - **The generator** (`tools/gen_binding.py`, with `tools/beefbinding.py`): writes `Wgf.bf` and
   `wgf_inline.c` from `binding/libwgf-api.json`, libwgf's API as the libwgf it's pinned to
-  ships it (`libwgf-api.json`); `--wgf "$WGF_HOME"` moves the pin, `--check` says
-  whether anything is stale.
+  ships it (`libwgf-api.json`); `--wgf "$WGF_HOME"` moves the pin, `--check`
+  reports whether anything is stale.
 - **The test** (`binding/test/`): calls that cross by value both ways, enums, constants and a
   stock color. It prints PASS.
 - **Examples** (`examples/asteroids/`): libwgf-daslang's Asteroids in Beef, function for function,
@@ -18,13 +18,13 @@ libwgf-zenc.
 
 ## How the types cross
 
-- **Handles** (`wgf_actor_t`, ...), `wgf_handle_t` and `wgf_color_t`: typealiases of `uint32`, 0
-  for none.
+- **Handles** (`wgf_actor_t`, ...), `wgf_handle_t` and `wgf_color_t`: typealiases of `uint32`. 0
+  is none.
 - **Enums:** Beef enums over `int32`. Each value is also a constant in `Wgf.Api` under its C name,
   so `wgf_keyboard_is_down(WGF_KEY_SPACE)` reads as it does in C.
 - **The math values** (`wgf_vec2_t`, `wgf_vec3_t`, `wgf_vec4_t`, `wgf_quat_t`, `wgf_mat4_t`):
   `[CRepr]` structs with the header's fields, passed and returned by value as C does.
-- **Strings:** `char8*`; a Beef `String` converts implicitly. A string a call gives is libwgf's:
+- **Strings:** `char8*`; a Beef `String` converts implicitly. A string a call returns is libwgf's:
   copy it to keep it past the next call.
 - **Pointers** (arrays, out-parameters): Beef pointers, `&array` for a fixed-size array.
 - **Constants:** each enum value and numeric `#define`; the stock colors (`WGF_COLOR_RED`) are
@@ -42,18 +42,18 @@ A parameter named like a Beef keyword gets a trailing underscore (`out_`).
 
 The `Wgf` project links the libwgf that `WGF_HOME` names: an unpacked libwgf release, or a
 libwgf checkout's staged `dist/`. It must be set: the build's first step (`tools/need_wgf.py`)
-says when it isn't, isn't a libwgf install location, or lacks the variant the configuration links. Its
-configurations take these variants, from `$WGF_HOME/lib/`:
+reports when it isn't set, isn't a libwgf install location, or lacks the variant the configuration links. Its
+configurations link these variants, from `$WGF_HOME/lib/`:
 
 | BeefBuild | variant |
 |---|---|
 | `-config=Debug` | `linux-x64/debug` |
 | `-config=Release` | `linux-x64/release` |
-| `-config=Headless` | `linux-x64/debug-headless` (no window or GPU) |
+| `-config=Headless` | `linux-x64/debug-headless` (without a window or GPU) |
 | `-config=Debug -platform=wasm32` | `wasm32/debug` |
 | `-config=Release -platform=wasm32` | `wasm32/release` |
 
-For wasm32, BeefBuild needs the Emscripten path in its settings (`EmscriptenPath` in
+For wasm32, BeefBuild requires the Emscripten path in its settings (`EmscriptenPath` in
 `BeefSettings.toml`, or the IDE's Wasm settings).
 
 ```sh
@@ -64,9 +64,9 @@ cd build/Headless_Linux64/Asteroids
 LIBWGF_AUTOPILOT=../../../autopilot/playthrough.autopilot ./Asteroids   # wgf_autopilot: PASS
 ```
 
-Each build copies `assets/` beside the program, as libwgf reads them from there, and libwgf's
+Each build copies `assets/` beside the application, as libwgf reads them from there, and libwgf's
 `THIRD_PARTY_NOTICES.md` as `libwgf-THIRD_PARTY_NOTICES.md`; a web build also copies
-`web/index.html` (libwgf's page for this program). So
+`web/index.html` (libwgf's page for this application). So
 `build/Release_wasm32/Asteroids/` is the site, served as it is by any static server. The copies
 are in `build/`, which git ignores.
 
@@ -76,11 +76,11 @@ are in `build/`, which git ignores.
 
 The binding passes its test natively (Linux x64) and as wasm32 under node, and Asteroids flies
 its playthrough headless (0 of 11 expectations failed, 2501 frames). Its web release
-(`-config=Release -platform=wasm32`) plays in a browser. There is no Windows or macOS
-configuration yet, no hot reload, and no `check.py`.
+(`-config=Release -platform=wasm32`) plays in a browser. It doesn't have a Windows or
+macOS configuration yet, hot reload, or a `check.py`.
 
 ## License
 
-[zlib](LICENSE), as libwgf is. A program built with libwgf also ships libwgf's
-`THIRD_PARTY_NOTICES.md`; each Asteroids build copies it beside the program as
+[zlib](LICENSE), as libwgf is. An application built with libwgf also ships libwgf's
+`THIRD_PARTY_NOTICES.md`; each Asteroids build copies it beside the application as
 `libwgf-THIRD_PARTY_NOTICES.md`.

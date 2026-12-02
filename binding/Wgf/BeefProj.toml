@@ -4,20 +4,20 @@ FileVersion = 1
 Name = "Wgf"
 TargetType = "BeefLib"
 
-# libwgf's C API (src/Wgf.bf), and what a program that depends on this needs to link it: the
+# libwgf's C API (src/Wgf.bf), and what an application that depends on this requires to link it: the
 # shim for libwgf's static inline calls (wgf_inline.c, compiled here), libwgf's libwgf.a for
 # the platform and variant, and what that platform's libwgf links (cmake/wgf_app.cmake).
 #
 # libwgf is WGF_HOME, which must be set: an unpacked libwgf release, or a checkout's staged
-# dist/. Debug and Release take its debug and release variants, Headless (Linux, no window or
-# GPU) its debug-headless one.
+# dist/. Debug and Release link its debug and release variants, Headless (Linux, without a window
+# or GPU) its debug-headless one.
 #
-# Each config's first PreBuildCmd, tools/need_wgf.py, says when WGF_HOME is unset, isn't a
-# libwgf install location, or lacks the config's variant. BeefBuild can't say it: $(Env NAME) of an unset
+# Each config's first PreBuildCmd, tools/need_wgf.py, reports when WGF_HOME is unset, isn't a
+# libwgf install location, or lacks the config's variant. BeefBuild can't report it: $(Env NAME) of an unset
 # variable is an empty string, not an error (Beef's IDEApp.bf, on purpose since its commit
-# d24566fe), and no build command tests a variable. BeefBuild carries on after a failed
+# d24566fe), and a build command can't test a variable. BeefBuild carries on after a failed
 # command, so the compile and link errors follow that message; the default in
-# $(Env WGF_HOME "WGF_HOME-is-not-set") is there to make their paths say why too.
+# $(Env WGF_HOME "WGF_HOME-is-not-set") is there so their paths show why too.
 
 [Configs.Debug.Linux64]
 PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" linux-x64/debug", "cc -std=c11 -g -O0 -fPIC -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]

@@ -4,8 +4,8 @@ a copy of libwgf's libwgf-api.json (at the top of a libwgf release, or a checkou
 the libwgf the binding is pinned to. It writes binding/Wgf/src/Wgf.bf (the declarations) and binding/Wgf/wgf_inline.c
 (the `static inline` calls, exported for them).
 
-Needs no libwgf at all to regenerate from the pinned copy; a libwgf install location (WGF_HOME)
-to move the pin.
+Doesn't require libwgf to regenerate from the pinned copy. Moving the pin requires a libwgf
+install location (WGF_HOME).
 
     tools/gen_binding.py                                     the binding from the pinned API
     tools/gen_binding.py --wgf "$WGF_HOME"             pin that folder's API, then that
@@ -31,7 +31,7 @@ FORMAT = 2  # the libwgf-api.json format this reads
 
 
 def load(path):
-    """libwgf's API, from libwgf-api.json, in the form beefbinding takes."""
+    """libwgf's API, from libwgf-api.json, in the form beefbinding expects."""
     with open(path, encoding='utf-8') as f:
         j = json.load(f)
     if j.get('format') != FORMAT:
@@ -73,7 +73,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--wgf', help='a libwgf install location (WGF_HOME): pin its libwgf-api.json first '
                                   '(with --check: compare it with the pinned copy)')
-    ap.add_argument('--check', action='store_true', help='write nothing: exit 1 if the files are stale')
+    ap.add_argument('--check', action='store_true', help="don't write anything: exit 1 if the files are stale")
     args = ap.parse_args()
     source = staged(args.wgf) if args.wgf else PIN
     with open(source, 'rb') as f:
@@ -107,7 +107,7 @@ def main():
             return 1
         print(f'gen_binding.py: up to date with {what}')
         return 0
-    print('gen_binding.py: wrote ' + (', '.join(stale) if stale else 'nothing (up to date)') + f', from {what}')
+    print('gen_binding.py: ' + ('wrote ' + ', '.join(stale) if stale else "didn't write anything (up to date)") + f', from {what}')
     return 0
 
 

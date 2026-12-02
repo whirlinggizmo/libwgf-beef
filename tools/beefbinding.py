@@ -1,13 +1,13 @@
 """The Beef binding: libwgf's C API declared in Beef, written by tools/gen_binding.py from
 libwgf's API (binding/libwgf-api.json). Standard library only.
 
-Beef reads no C headers, so the binding declares everything itself (binding/README.md says
-how each type crosses):
-  - each kind of handle, wgf_handle_t and wgf_color_t as a typealias of uint32, 0 for none;
+Beef doesn't read C headers, so the binding declares everything itself (README.md, "How the
+types cross", describes each):
+  - each kind of handle, wgf_handle_t and wgf_color_t as a typealias of uint32 (0 is none);
   - each struct (the math values) as a [CRepr] struct with the header's fields, so it is
     laid out as C lays it out;
   - each enum as a Beef enum over int32, its values also constants in Wgf.Api under their C
-    names, so `using static Wgf.Api;` lets a program write WGF_KEY_SPACE as C does;
+    names, so `using static Wgf.Api;` lets an application write WGF_KEY_SPACE as C does;
   - each numeric #define as a constant, and each stock color (WGF_COLOR_RED, a call in C) as
     a property that calls wgf_color_get;
   - each exported call as a [CLink] extern under its C name;
@@ -27,7 +27,7 @@ NUMBERS = {
     'uint32_t': 'uint32', 'int64_t': 'int64', 'uint64_t': 'uint64',
 }
 
-# names Beef reserves, which a parameter can't take
+# names Beef reserves, which a parameter can't be named
 KEYWORDS = {
     'abstract', 'alignof', 'alloctype', 'append', 'as', 'asm', 'base', 'box', 'break', 'case', 'catch',
     'checked', 'class', 'comptype', 'concrete', 'const', 'continue', 'decltype', 'default', 'defer',
@@ -48,7 +48,7 @@ class BeefError(Exception):
 
 def beef_type(spelling, api, where):
     """A C type as the header spells it, in Beef: libwgf's own names kept, numbers mapped,
-    `const` dropped (Beef has no const pointee), pointers carried."""
+    `const` dropped (Beef doesn't have a const pointee), pointers carried."""
     text = spelling.strip().replace('const ', '').replace(' const', '')
     stars = text.count('*')
     base = text.replace('*', '').strip()
@@ -57,7 +57,7 @@ def beef_type(spelling, api, where):
     elif base in NUMBERS:
         name = NUMBERS[base]
     else:
-        raise BeefError(f'{where}: no Beef type for C type `{spelling}`')
+        raise BeefError(f"{where}: C type `{spelling}` doesn't have a Beef type")
     return name + '*' * stars
 
 
@@ -82,23 +82,23 @@ def write_beef(api, mark):
     """binding/Wgf/src/Wgf.bf's text."""
     out = [f'// {mark}\n',
            '//\n',
-           "// libwgf's C API for Beef (tools/beefbinding.py says how it is declared). A program depends on\n",
+           "// libwgf's C API for Beef (tools/beefbinding.py describes how it is declared). An application depends on\n",
            "// the Wgf project and writes `using Wgf; using static Wgf.Api;` to call libwgf by its C names.\n\n",
            'using System;\n\n',
            'namespace Wgf;\n\n',
-           '// ---- types: each kind of handle a uint32, 0 for none ----\n\n']
+           '// ---- types: each kind of handle a uint32, 0 is none ----\n\n']
     for name, (target, _header) in api.typedefs.items():
         doc = doc_lines(api.type_docs.get(name, ''), '')
         if '(' in target:  # a function pointer: only void (*)(void *) so far
             if target.replace(' ', '') != 'void(*)(void*)':
-                raise BeefError(f'{name}: no Beef type for function pointer `{target}`')
+                raise BeefError(f"{name}: function pointer `{target}` doesn't have a Beef type")
             out.append(f'{doc}public typealias {name} = function void(void* user);\n')
         elif target in api.typedefs:
             out.append(f'{doc}public typealias {name} = {target};\n')
         elif target in NUMBERS:
             out.append(f'{doc}public typealias {name} = {NUMBERS[target]};\n')
         else:
-            raise BeefError(f'{name}: no Beef type for typedef target `{target}`')
+            raise BeefError(f"{name}: typedef target `{target}` doesn't have a Beef type")
 
     out.append('\n// ---- the math values, laid out as C lays them out ----\n')
     for name, struct in api.structs.items():
@@ -133,7 +133,7 @@ def write_beef(api, mark):
         elif value.startswith('wgf_color_get(') and value.endswith(')'):
             stock = value[len('wgf_color_get('):-1]
             if stock not in api.enum_values:
-                raise BeefError(f'{name}: {stock} is no enum value')
+                raise BeefError(f"{name}: {stock} isn't an enum value")
             out.append(f'\tpublic static wgf_color_t {name} => wgf_color_get(.{stock});\n')
 
     by_header = {}

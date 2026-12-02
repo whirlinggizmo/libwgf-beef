@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The Wgf project's first build step: says so, and fails, when WGF_HOME isn't set, isn't a
-libwgf install location, or lacks the variant the build links. BeefBuild can't say it:
+"""The Wgf project's first build step: reports it, and fails, when WGF_HOME isn't set, isn't a
+libwgf install location, or lacks the variant the build links. BeefBuild can't report it:
 $(Env WGF_HOME) of an unset variable is an empty string, not an error.
 
     tools/need_wgf.py <platform>/<variant>      e.g. linux-x64/release
@@ -23,7 +23,7 @@ def main():
                          'location: libwgf-api.json not found')
     lib = os.path.join(home, 'lib', *variant.split('/'), 'libwgf.a')
     if not os.path.exists(lib):
-        raise SystemExit(f'libwgf-beef: WGF_HOME ({home}) has no {variant} variant: no {lib}.')
+        raise SystemExit(f"libwgf-beef: WGF_HOME ({home}) doesn't have the {variant} variant: {lib} doesn't exist.")
 
 
 if __name__ == '__main__':

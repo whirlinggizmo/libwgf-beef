@@ -422,7 +422,7 @@ static class Game
 		wgf_ui_end();
 	}
 
-	// ---- what the program calls ----------------------------------------------------------
+	// ---- what the application calls ------------------------------------------------------
 
 	// Before the window opens.
 	public static void Configure()
