@@ -182,6 +182,8 @@ static class Game
 		if (wgf_keyboard_is_down(WGF_KEY_RIGHT) || wgf_keyboard_is_down(WGF_KEY_D) ||
 			wgf_gamepad_is_down(0, WGF_GAMEPAD_BUTTON_DPAD_RIGHT) || (stick.x > 0.4f))
 			turn += 1.0f;
+		if (sTouch) // the on-screen stick turns as far as it is pulled
+			turn = Math.Clamp(turn + wgf_action_get_axis(TOUCH_TURN), -1.0f, 1.0f);
 		wgf_motion_set_spin(sShip, 0.0f, 0.0f, turn * TURN);
 
 		let rotation = wgf_actor_get_rotation(sShip);
@@ -189,7 +191,8 @@ static class Game
 		let dy = Math.Sin(rotation.z);
 		let thrust = wgf_keyboard_is_down(WGF_KEY_UP) || wgf_keyboard_is_down(WGF_KEY_W) ||
 			wgf_gamepad_is_down(0, WGF_GAMEPAD_BUTTON_SOUTH) ||
-			(wgf_gamepad_get_trigger(0, WGF_GAMEPAD_TRIGGER_RIGHT) > 0.3f);
+			(wgf_gamepad_get_trigger(0, WGF_GAMEPAD_TRIGGER_RIGHT) > 0.3f) ||
+			(sTouch && wgf_action_is_down(TOUCH_THRUST));
 		let v = wgf_motion_get_velocity(sShip);
 		if (thrust)
 			wgf_motion_set_velocity(sShip, v.x + dx * THRUST * dt, v.y + dy * THRUST * dt, 0.0f);
@@ -202,7 +205,7 @@ static class Game
 
 		sCooldown -= dt;
 		let fireDown = wgf_keyboard_is_down(WGF_KEY_SPACE) || wgf_gamepad_is_down(0, WGF_GAMEPAD_BUTTON_EAST) ||
-			wgf_gamepad_is_down(0, WGF_GAMEPAD_BUTTON_RIGHT_BUMPER);
+			wgf_gamepad_is_down(0, WGF_GAMEPAD_BUTTON_RIGHT_BUMPER) || (sTouch && wgf_action_is_down(TOUCH_FIRE));
 		if (fireDown && (sCooldown <= 0.0f) && (wgf_actor_count_with_behavior("Bullet") < BULLETS_MAX))
 		{
 			sCooldown = FIRE_EVERY;
@@ -231,6 +234,67 @@ static class Game
 	{
 		float[8] points = .(x, y - 12.0f, x + 8.0f, y + 10.0f, x, y + 5.0f, x - 8.0f, y + 10.0f);
 		wgf_draw_polyline(&points, 8, true, 2.0f, WGF_COLOR_SKYBLUE);
+	}
+
+	// ---- touch ---------------------------------------------------------------------------
+	// On a device with touch (a phone, a tablet): a stick on the left half that turns the ship,
+	// and two buttons at the right, thrust and fire. They are actions bound to touch regions, in
+	// the design's coordinates, which libwgf maps touches into. Keys and pads work alongside them.
+
+	const char8* TOUCH_TURN = "touch_turn";
+	const char8* TOUCH_UP = "touch_up"; // the stick's pull up, which the game doesn't read
+	const char8* TOUCH_THRUST = "touch_thrust";
+	const char8* TOUCH_FIRE = "touch_fire";
+	const float STICK_RADIUS = 70.0f;
+	const float BUTTON_RADIUS = 56.0f;
+	const float FIRE_X = 860.0f;
+	const float FIRE_Y = 600.0f;
+	const float THRUST_X = 720.0f;
+	const float THRUST_Y = 650.0f;
+
+	static bool sTouch;
+
+	// Binds the controls once the device reports touch; on the web a page learns it late.
+	static void TouchBind()
+	{
+		if (sTouch || !wgf_window_has_touch())
+			return;
+		sTouch = true;
+		// the left half below the HUD: a finger landing there creates the stick
+		wgf_action_bind_touch_stick(TOUCH_TURN, TOUCH_UP, 0.0f, 120.0f, (float)WIDTH / 2.0f, (float)HEIGHT - 120.0f,
+			STICK_RADIUS);
+		wgf_action_bind_touch(TOUCH_THRUST, THRUST_X - BUTTON_RADIUS, THRUST_Y - BUTTON_RADIUS,
+			BUTTON_RADIUS * 2.0f, BUTTON_RADIUS * 2.0f);
+		wgf_action_bind_touch(TOUCH_FIRE, FIRE_X - BUTTON_RADIUS, FIRE_Y - BUTTON_RADIUS,
+			BUTTON_RADIUS * 2.0f, BUTTON_RADIUS * 2.0f);
+	}
+
+	static void TouchButton(float x, float y, char8* action, char8* label)
+	{
+		let down = wgf_action_is_down(action);
+		wgf_draw_circle(x, y, BUTTON_RADIUS, wgf_color_make(120, 220, 255, down ? 90 : 36));
+		wgf_draw_circle_lines(x, y, BUTTON_RADIUS, 2.0f, wgf_color_make(120, 220, 255, down ? 220 : 110));
+		wgf_draw_text_aligned(0, label, x, y, 16.0f, wgf_color_make(220, 240, 255, down ? 255 : 170),
+			WGF_TEXT_HALIGN_CENTER, WGF_TEXT_VALIGN_MIDDLE);
+	}
+
+	// The controls, faint over the field: the stick where the finger landed (or a ring where to
+	// hold it), and the two buttons, brighter while held.
+	static void TouchDraw()
+	{
+		if (wgf_action_is_stick_held(TOUCH_TURN))
+		{
+			let origin = wgf_action_get_stick_origin(TOUCH_TURN);
+			let knob = wgf_action_get_stick_knob(TOUCH_TURN);
+			wgf_draw_circle_lines(origin.x, origin.y, STICK_RADIUS, 2.0f, wgf_color_make(120, 220, 255, 140));
+			wgf_draw_circle(knob.x, knob.y, 28.0f, wgf_color_make(120, 220, 255, 110));
+		}
+		else
+		{
+			wgf_draw_circle_lines(150.0f, 580.0f, STICK_RADIUS, 2.0f, wgf_color_make(120, 220, 255, 60));
+		}
+		TouchButton(THRUST_X, THRUST_Y, TOUCH_THRUST, "THRUST");
+		TouchButton(FIRE_X, FIRE_Y, TOUCH_FIRE, "FIRE");
 	}
 
 	// ---- the game's states ---------------------------------------------------------------
@@ -389,7 +453,10 @@ static class Game
 		wgf_ui_begin_panel("title");
 		wgf_ui_set_align(WGF_UI_ALIGN_CENTER, WGF_UI_ALIGN_START);
 		wgf_ui_label("ASTEROIDS", 64.0f);
-		wgf_ui_label("turn: left and right   thrust: up   fire: space", 16.0f);
+		if (sTouch)
+			wgf_ui_label("turn: drag on the left   thrust and fire: the buttons on the right", 16.0f);
+		else
+			wgf_ui_label("turn: left and right   thrust: up   fire: space", 16.0f);
 		wgf_ui_spacer(16.0f);
 		if (wgf_ui_button("play", "Play") && sReady)
 			StartGame();
@@ -490,11 +557,15 @@ static class Game
 			TitleField();
 			wgf_ui_set_focus("play");
 		}
+		TouchBind();
 		wgf_stage2d_draw(sWorld);
 		switch (sState)
 		{
 		case STATE_TITLE: TitleScreen();
-		case STATE_PLAYING: Hud();
+		case STATE_PLAYING:
+			Hud();
+			if (sTouch)
+				TouchDraw();
 		default:
 			Hud();
 			GameOverScreen();

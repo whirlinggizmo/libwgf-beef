@@ -88,7 +88,8 @@ python3 ../../tools/android.py run build/Debug_aarch64-none-linux-android26/Aste
     --autopilot autopilot/playthrough.autopilot   # wgf_autopilot: PASS
 ```
 
-Asteroids only reads the keyboard, so on a phone it doesn't have controls yet.
+On a device with touch, Asteroids shows its own controls: a stick on the left half that turns
+the ship, and thrust and fire buttons at the bottom right.
 
 Each build copies `assets/` beside the application, as libwgf reads them from there, and libwgf's
 `THIRD_PARTY_NOTICES.md` as `libwgf-THIRD_PARTY_NOTICES.md`; a web build also copies
