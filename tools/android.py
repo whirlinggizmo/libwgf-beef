@@ -16,8 +16,9 @@ The runtime is built without libffi, which only reflection's dynamic calls use.
 run packs DIR (its lib<name>.so, and its assets/ as the APK's assets) with libwgf's
 tools/pack_apk.py as org.libwgf.beef.<name>, installs it on the device adb sees, and starts it.
 With --autopilot it copies FILE into the application's files directory (adb run-as, so a
-debug build only), starts the application with --autopilot=<that path>, waits for the
-autopilot's PASS or FAIL in the log, and exits 0 for PASS, 1 otherwise.
+debug build only), starts the application with that path as the intent's autopilot extra
+(--es autopilot), which libwgf runs, waits for the autopilot's PASS or FAIL in the log, and
+exits 0 for PASS, 1 otherwise.
 
 It requires WGF_HOME, the NDK libwgf pins (WGF_HOME/cmake/android-ndk-version.txt), found as
 libwgf finds it: $ANDROID_NDK_ROOT, else ndk/<version> in the SDK ($ANDROID_HOME, else
@@ -187,7 +188,7 @@ def run_app(opts):
         command += ['--assets', folder / 'assets']
     run(command)
 
-    args = []
+    autopilot = None
     if opts.autopilot:
         target = f'files/{Path(opts.autopilot).name}'
         staged = f'/data/local/tmp/{package}.autopilot'
@@ -195,11 +196,11 @@ def run_app(opts):
         run([adb, 'shell', f"run-as {package} sh -c 'mkdir -p files && cp {staged} {target}'"])
         run([adb, 'shell', 'rm', staged])
         app_dir = run([adb, 'shell', f'run-as {package} pwd'], capture_output=True, text=True).stdout.strip()
-        args.append(f'--autopilot={app_dir}/{target}')
+        autopilot = f'{app_dir}/{target}'
 
     start = [adb, 'shell', 'am', 'start', '-S', '-n', f'{package}/android.app.NativeActivity']
-    if args:
-        start += ['--es', 'args', f"'{' '.join(args)}'"]
+    if autopilot:
+        start += ['--es', 'autopilot', autopilot]
     if opts.size:
         start += ['--es', 'size', opts.size]
     run([adb, 'logcat', '-c'])
