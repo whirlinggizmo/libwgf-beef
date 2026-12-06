@@ -52,6 +52,8 @@ configurations link these variants, from `$WGF_HOME/lib/`:
 | `-config=Headless` | `linux-x64/debug-headless` (without a window or GPU) |
 | `-config=Debug -platform=wasm32` | `wasm32/debug` |
 | `-config=Release -platform=wasm32` | `wasm32/release` |
+| `-config=Debug -platform=aarch64-none-linux-android26` | `android-arm64/debug` |
+| `-config=Release -platform=aarch64-none-linux-android26` | `android-arm64/release` |
 
 For wasm32, BeefBuild requires the Emscripten path in its settings (`EmscriptenPath` in
 `BeefSettings.toml`, or the IDE's Wasm settings).
@@ -64,6 +66,30 @@ cd build/Headless_Linux64/Asteroids
 LIBWGF_AUTOPILOT=../../../autopilot/playthrough.autopilot ./Asteroids   # wgf_autopilot: PASS
 ```
 
+### Android
+
+On Android (64-bit ARM, Android 8.0 or later), BeefBuild writes the application as a static
+library, and its last build step, `tools/android.py link`, links it as `lib<name>.so`, the
+library Android's NativeActivity loads. It includes `binding/Wgf/android_main.c`, the C `main`
+that libwgf calls, which starts Beef's runtime and runs `Program.Main`. Beef doesn't provide a
+runtime built for Android, so the tool builds one from the sources of the Beef that BeefBuild
+belongs to (so BeefBuild must be built from a Beef checkout), once, in a per-user cache.
+
+It requires the NDK that libwgf pins (`$WGF_HOME/cmake/android-ndk-version.txt`), found from
+`ANDROID_NDK_ROOT` or the SDK `ANDROID_HOME` names, and CMake and Ninja. `tools/android.py run`
+packs the build with libwgf's `tools/pack_apk.py`, installs it on the device adb sees, and
+starts it. With `--autopilot` (a debug build only) it runs a playthrough and exits 0 when it
+passes:
+
+```sh
+cd examples/asteroids
+BeefBuild -config=Debug -platform=aarch64-none-linux-android26
+python3 ../../tools/android.py run build/Debug_aarch64-none-linux-android26/Asteroids \
+    --autopilot autopilot/playthrough.autopilot   # wgf_autopilot: PASS
+```
+
+Asteroids only reads the keyboard, so on a phone it doesn't have controls yet.
+
 Each build copies `assets/` beside the application, as libwgf reads them from there, and libwgf's
 `THIRD_PARTY_NOTICES.md` as `libwgf-THIRD_PARTY_NOTICES.md`; a web build also copies
 `web/index.html` (libwgf's page for this application). So
@@ -75,9 +101,9 @@ are in `build/`, which git ignores.
 ## Status
 
 The binding passes its test natively (Linux x64) and as wasm32 under node, and Asteroids flies
-its playthrough headless (0 of 11 expectations failed, 2501 frames). Its web release
-(`-config=Release -platform=wasm32`) plays in a browser. It doesn't have a Windows or
-macOS configuration yet, hot reload, or a `check.py`.
+its playthrough headless (0 of 11 expectations failed, 2501 frames) and on an Android phone (a
+moto g power 2021, debug). Its web release (`-config=Release -platform=wasm32`) plays in a
+browser. It doesn't have a Windows or macOS configuration yet, hot reload, or a `check.py`.
 
 ## License
 

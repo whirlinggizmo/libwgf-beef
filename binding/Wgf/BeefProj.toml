@@ -38,3 +38,13 @@ OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_HOME \"WGF_HOME-is-no
 [Configs.Release.wasm32]
 PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" wasm32/release", "$(EmccPath) -std=c11 -Oz -flto -msimd128 -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
 OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/wasm32/release/libwgf.a\" -msimd128 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=524288 -flto"
+
+[Configs.Debug.aarch64-none-linux-android26]
+# a static library: tools/android.py links the application (android_main.c, wgf_inline.c, libwgf)
+RelocType = "PIC"
+PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" android-arm64/debug"]
+
+[Configs.Release.aarch64-none-linux-android26]
+# a static library: tools/android.py links the application (android_main.c, wgf_inline.c, libwgf)
+RelocType = "PIC"
+PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" android-arm64/release"]

@@ -31,3 +31,17 @@ TargetName = "$(ProjectName).js"
 # browser's environments are kept
 OtherLinkFlags = "$(LinkFlags) --closure=1 -sENVIRONMENT=web,worker"
 PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFilesIfNewer(\"$(ProjectDir)/web/*\", \"$(TargetDir)\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
+
+[Configs.Debug.aarch64-none-linux-android26]
+# Android: BeefBuild writes the application as a static library, and tools/android.py links
+# it as libasteroids.so beside its assets; tools/android.py run packs and starts it.
+BuildKind = "StaticLib"
+RelocType = "PIC"
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")", "python3 \"$(ProjectDir)/../../tools/android.py\" link --name $(ProjectName) --variant debug --build-dir \"$(BuildDir)\" --beef \"$(BeefPath)\""]
+
+[Configs.Release.aarch64-none-linux-android26]
+# Android: BeefBuild writes the application as a static library, and tools/android.py links
+# it as libasteroids.so beside its assets; tools/android.py run packs and starts it.
+BuildKind = "StaticLib"
+RelocType = "PIC"
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")", "python3 \"$(ProjectDir)/../../tools/android.py\" link --name $(ProjectName) --variant release --build-dir \"$(BuildDir)\" --beef \"$(BeefPath)\""]
