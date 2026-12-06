@@ -24,8 +24,8 @@ PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" linux-x64/deb
 OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/debug/libwgf.a\" -lX11 -lXi -lXcursor -lXrandr -lGL -lasound -lpthread -ldl -lm"
 
 [Configs.Release.Linux64]
-PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" linux-x64/release", "cc -std=c11 -O2 -fPIC -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
-OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/release/libwgf.a\" -lX11 -lXi -lXcursor -lXrandr -lGL -lasound -lpthread -ldl -lm"
+PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" linux-x64/release", "cc -std=c11 -O2 -fPIC -ffunction-sections -fdata-sections -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
+OtherLinkFlags = "\"$(BuildDir)/wgf_inline.o\" \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/release/libwgf.a\" -lX11 -lXi -lXcursor -lXrandr -lGL -lasound -lpthread -ldl -lm -Wl,--gc-sections"
 
 [Configs.Headless.Linux64]
 PreBuildCmds = ["python3 \"$(ProjectDir)/../../tools/need_wgf.py\" linux-x64/debug-headless", "cc -std=c11 -g -O0 -fPIC -c \"$(ProjectDir)/wgf_inline.c\" -I\"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/include\" -o \"$(BuildDir)/wgf_inline.o\""]
