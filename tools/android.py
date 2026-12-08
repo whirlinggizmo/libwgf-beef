@@ -144,9 +144,11 @@ def link(opts):
              f'-I{home / "include"}', '-c', source, '-o', obj])
         objects.append(obj)
 
+    # Segments aligned to 16 KB, so the library loads on a device with 16 KB pages (Android 15 on),
+    # as libwgf's own Android builds are (ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES).
     out = build / f'lib{opts.name.lower()}.so'
     run([clangxx, f'--target={TRIPLE}', '-shared', '-o', out,
-         '-Wl,-u,ANativeActivity_onCreate', '-Wl,--no-undefined', *(['-s'] if opts.variant == 'release' else []),
+         '-Wl,-u,ANativeActivity_onCreate', '-Wl,--no-undefined', '-Wl,-z,max-page-size=16384', *(['-s'] if opts.variant == 'release' else []),
          *objects, '-Wl,--whole-archive', app, '-Wl,--no-whole-archive', wgf_lib, runtime,
          '-static-libstdc++', '-landroid', '-lEGL', '-lGLESv3', '-laaudio', '-llog', '-lm', '-ldl'])
     print(f'android.py: linked {out}')
