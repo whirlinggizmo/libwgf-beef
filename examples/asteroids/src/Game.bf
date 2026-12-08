@@ -26,7 +26,7 @@ static class Game
 	public const int32 ROCK_MEDIUM = 1;
 	public const int32 ROCK_SMALL = 2;
 
-	const int32 SHIP_LAYER = 1; // the scene's layers: the ship 1, rocks 2, bullets 4
+	const int32 SHIP_LAYER = 1; // the collision layers: the ship 1, rocks 2, bullets 4
 	const int32 BULLET_LAYER = 4;
 
 	// the ship
@@ -42,7 +42,7 @@ static class Game
 	// ---- the state -----------------------------------------------------------------------
 
 	static wgf_actor_t sWorld;
-	static wgf_scene_t sScene;
+	static wgf_scene_file_t sSceneFile;
 	static wgf_prefab_t[3] sRockPrefabs;
 	static wgf_prefab_t sBulletPrefab;
 	static wgf_prefab_t sExplosionPrefab;
@@ -427,7 +427,7 @@ static class Game
 
 	// ---- the screens ---------------------------------------------------------------------
 
-	// what an autopilot reads, and waits for (ready: the scene loaded)
+	// what an autopilot reads, and waits for (ready: the scene file loaded)
 	static void Publish()
 	{
 		wgf_probe_set_value("asteroids.state", sState);
@@ -505,8 +505,8 @@ static class Game
 	{
 		wgf_asset_set_host("assets");
 		wgf_render_set_clear_color(wgf_color_make(6, 8, 14, 255));
-		sWorld = wgf_stage2d_create();
-		sScene = wgf_scene_create("scenes/asteroids.scene");
+		sWorld = wgf_layer2d_create();
+		sSceneFile = wgf_scene_file_create("scenes/asteroids.scene");
 		sLives = 3;
 		Sounds.Init();
 		wgf_ui_set_style_color(WGF_UI_COLOR_PANEL, wgf_color_make(14, 18, 30, 230));
@@ -545,20 +545,20 @@ static class Game
 
 	public static void Frame()
 	{
-		if (!sReady && (wgf_resource_get_status(sScene) == WGF_RESOURCE_STATUS_READY))
+		if (!sReady && (wgf_resource_get_status(sSceneFile) == WGF_RESOURCE_STATUS_READY))
 		{
 			sReady = true;
-			sRockPrefabs[0] = wgf_scene_find_prefab(sScene, "rock_large");
-			sRockPrefabs[1] = wgf_scene_find_prefab(sScene, "rock_medium");
-			sRockPrefabs[2] = wgf_scene_find_prefab(sScene, "rock_small");
-			sBulletPrefab = wgf_scene_find_prefab(sScene, "bullet");
-			sExplosionPrefab = wgf_scene_find_prefab(sScene, "explosion");
-			sShipPrefab = wgf_scene_find_prefab(sScene, "ship");
+			sRockPrefabs[0] = wgf_scene_file_find_prefab(sSceneFile, "rock_large");
+			sRockPrefabs[1] = wgf_scene_file_find_prefab(sSceneFile, "rock_medium");
+			sRockPrefabs[2] = wgf_scene_file_find_prefab(sSceneFile, "rock_small");
+			sBulletPrefab = wgf_scene_file_find_prefab(sSceneFile, "bullet");
+			sExplosionPrefab = wgf_scene_file_find_prefab(sSceneFile, "explosion");
+			sShipPrefab = wgf_scene_file_find_prefab(sSceneFile, "ship");
 			TitleField();
 			wgf_ui_set_focus("play");
 		}
 		TouchBind();
-		wgf_stage2d_draw(sWorld);
+		wgf_layer2d_draw(sWorld);
 		switch (sState)
 		{
 		case STATE_TITLE: TitleScreen();
