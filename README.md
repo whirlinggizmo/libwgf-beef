@@ -4,11 +4,17 @@ libwgf's [Beef](https://www.beeflang.org/) binding: [libwgf](https://github.com/
 from Beef, in a repo of its own (libwgf doesn't know about it). Laid out after libwgf-daslang and
 libwgf-zenc.
 
+- **The index** (`llms.txt`): what libwgf has, by what a game does with it, a line a header,
+  each linking that header's Beef file; then what Beef changes from C, and the guides. An agent
+  (or a developer) reads it first. `AGENTS.md` points coding agents to it.
 - **The binding** (`binding/Wgf/`): a Beef library project with libwgf's whole C API under its C
-  names (`src/Wgf.bf`), and what an application requires to link it. An application depends on the `Wgf`
-  project and writes `using Wgf; using static Wgf.Api;`.
-- **The generator** (`tools/gen_binding.py`, with `tools/beefbinding.py`): writes `Wgf.bf` and
-  `wgf_inline.c` from `binding/libwgf-api.json`, libwgf's API as the libwgf it's pinned to
+  names (`src/`: `Api.bf`, and a file a header, `wgf_sprite.h`'s in `wgf_sprite.bf`, its overview,
+  types, enums and calls), and what an application requires to link it. An application depends on
+  the `Wgf` project and writes `using Wgf; using static Wgf.Api;`.
+- **The file formats' guides** (`docs/scene-files.md`, `docs/autopilot-files.md`): libwgf's, copied
+  when the pin moves.
+- **The generator** (`tools/gen_binding.py`, with `tools/beefbinding.py` and `tools/beefllms.py`):
+  writes `src/`, `wgf_inline.c` and `llms.txt` from `binding/libwgf-api.json`, libwgf's API as the libwgf it's pinned to
   ships it (`libwgf-api.json`); `--wgf "$WGF_HOME"` moves the pin, `--check`
   reports whether anything is stale.
 - **The test** (`binding/test/`): calls that cross by value both ways, enums, constants and a
@@ -21,7 +27,9 @@ libwgf-zenc.
 - **Handles** (`wgf_actor_t`, ...), `wgf_handle_t` and `wgf_color_t`: typealiases of `uint32`. 0
   is none.
 - **Enums:** Beef enums over `int32`. Each value is also a constant in `Wgf.Api` under its C name,
-  so `wgf_keyboard_is_down(WGF_KEY_SPACE)` reads as it does in C.
+  so `wgf_keyboard_is_down(WGF_KEY_SPACE)` reads as it does in C. A flags enum's values
+  (`wgf_window_flag_t`, `wgf_asset_ensure_flag_t`) are `uint32` constants, combined with `|` and
+  passed as the number the call takes: `wgf_window_set_flags(WGF_WINDOW_FLAG_MSAA | WGF_WINDOW_FLAG_VSYNC_OFF)`.
 - **The math values** (`wgf_vec2_t`, `wgf_vec3_t`, `wgf_vec4_t`, `wgf_quat_t`, `wgf_mat4_t`):
   `[CRepr]` structs with the header's fields, passed and returned by value as C does.
 - **Strings:** `char8*`; a Beef `String` converts implicitly. A string a call returns is libwgf's:

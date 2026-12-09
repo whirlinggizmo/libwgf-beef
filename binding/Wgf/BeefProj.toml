@@ -4,7 +4,7 @@ FileVersion = 1
 Name = "Wgf"
 TargetType = "BeefLib"
 
-# libwgf's C API (src/Wgf.bf), and what an application that depends on this requires to link it: the
+# libwgf's C API (src/: Api.bf, and a file a header), and what an application that depends on this requires to link it: the
 # shim for libwgf's static inline calls (wgf_inline.c, compiled here), libwgf's libwgf.a for
 # the platform and variant, and what that platform's libwgf links (cmake/wgf_app.cmake).
 #

@@ -4,8 +4,8 @@
 
 libwgf's writing rules (libwgf's docs/CONVENTIONS.md, "Writing"), which its bindings follow too.
 They apply to this repo's prose: the README, docs, comments, the tools' messages, and the
-binding's hand-written comments in `Wgf.bf`. The API's own docs in `Wgf.bf` come from
-`binding/libwgf-api.json`, so they follow libwgf's wording when the pin moves.
+binding's hand-written comments in `binding/Wgf/src/` and `llms.txt`. The API's own docs there come
+from `binding/libwgf-api.json`, so they follow libwgf's wording when the pin moves.
 
 - **Application, never program,** for what a developer builds on libwgf and runs: a game, an
   example, a benchmark, in any language. Its files are the application's. "Program" means only
