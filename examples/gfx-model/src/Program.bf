@@ -125,6 +125,7 @@ class Program
 		wgf_window_set_flags(WGF_WINDOW_FLAG_MSAA);
 		wgf_window_set_resizable(true);
 		wgf_debug_show_fps(0, 12, 10, 16.0f, wgf_color_make(0, 255, 0, 255));
+		wgf_app_enable_gltf();
 #if !WGF_NO_AUTOPILOT
 		wgf_app_enable_autopilot(); // LIBWGF_AUTOPILOT can fly it (autopilot/smoke.autopilot)
 #endif

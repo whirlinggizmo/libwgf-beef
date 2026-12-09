@@ -499,6 +499,7 @@ static class Game
 		// the design the game is written in, fitted to any window or screen, bars around it
 		wgf_presentation_set(WGF_PRESENTATION_MODE_FIT, WIDTH, HEIGHT);
 		wgf_presentation_set_bar_color(wgf_color_make(2, 3, 6, 255));
+		wgf_app_enable_emitters(); // the ship's flame and the rocks' sparks
 	}
 
 	public static void Init()

@@ -124,6 +124,9 @@ extension Api
 	/// - Shadows fall on the frame's first layer drawn with a casting light. A layer drawn after it
 	///   (a HUD's) is lit without shadows.
 	/// - A model out of the camera's view still casts when its shadow reaches the view.
+	///
+	/// Shadows are an optional part, enabled with wgf_app_enable_shadows (wgf_app.h). Until then,
+	/// turning casting on is refused (returns false, logged once).
 	[CLink]
 	public static extern bool wgf_light_set_shadow_casting(wgf_actor_t light, bool casting);
 
