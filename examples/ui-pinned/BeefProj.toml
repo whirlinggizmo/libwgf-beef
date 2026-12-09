@@ -1,0 +1,47 @@
+FileVersion = 1
+Dependencies = {corlib = "*", Wgf = "*"}
+
+[Project]
+Name = "UiPinned"
+StartupObject = "UiPinned.Program"
+
+# Each build puts assets/ beside the application, as libwgf reads them from there
+# (wgf_asset_set_host("assets")), and libwgf's THIRD_PARTY_NOTICES.md, which ships with an
+# application built with libwgf, as libwgf-THIRD_PARTY_NOTICES.md. A web build also puts
+# web/index.html (libwgf's web/page.html, for this application) beside it, so its folder is the site.
+
+[Configs.Debug.Linux64]
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
+
+[Configs.Release.Linux64]
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
+
+[Configs.Headless.Linux64]
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
+
+[Configs.Debug.wasm32]
+# the application as .js and .wasm only: a .html target would also have emcc write its own page
+TargetName = "$(ProjectName).js"
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFilesIfNewer(\"$(ProjectDir)/web/*\", \"$(TargetDir)\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
+
+[Configs.Release.wasm32]
+# the application as .js and .wasm only: a .html target would also have emcc write its own page
+TargetName = "$(ProjectName).js"
+# a release page, as libwgf's wgf_app.cmake links one: Closure minifies the JS, and only a
+# browser's environments are kept
+OtherLinkFlags = "$(LinkFlags) --closure=1 -sENVIRONMENT=web,worker"
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFilesIfNewer(\"$(ProjectDir)/web/*\", \"$(TargetDir)\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
+
+[Configs.Debug.aarch64-none-linux-android26]
+# Android: BeefBuild writes the application as a static library, and tools/android.py links
+# it as libuipinned.so beside its assets; tools/android.py run packs and starts it.
+BuildKind = "StaticLib"
+RelocType = "PIC"
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")", "python3 \"$(ProjectDir)/../../tools/android.py\" link --name $(ProjectName) --variant debug --build-dir \"$(BuildDir)\" --beef \"$(BeefPath)\""]
+
+[Configs.Release.aarch64-none-linux-android26]
+# Android: BeefBuild writes the application as a static library, and tools/android.py links
+# it as libuipinned.so beside its assets; tools/android.py run packs and starts it.
+BuildKind = "StaticLib"
+RelocType = "PIC"
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/assets/*\", \"$(TargetDir)/assets\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")", "python3 \"$(ProjectDir)/../../tools/android.py\" link --name $(ProjectName) --variant release --build-dir \"$(BuildDir)\" --beef \"$(BeefPath)\""]

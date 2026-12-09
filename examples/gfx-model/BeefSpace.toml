@@ -1,0 +1,12 @@
+FileVersion = 1
+ExtraPlatforms = ["aarch64-none-linux-android26"]
+Projects = {GfxModel = {Path = "."}, Wgf = {Path = "../../binding/Wgf"}}
+
+[Workspace]
+StartupProject = "GfxModel"
+
+[Configs.Headless.Linux64]
+BfOptimizationLevel = "O0"
+
+[Configs.Release.wasm32]
+EmitDebugInfo = "No"

@@ -19,8 +19,13 @@ libwgf-zenc.
   reports whether anything is stale.
 - **The test** (`binding/test/`): calls that cross by value both ways, enums, constants and a
   stock color. It prints PASS.
-- **Examples** (`examples/asteroids/`): libwgf-daslang's Asteroids in Beef, function for function,
-  with libwgf's assets and autopilot playthrough.
+- **Examples** (`examples/`): each a Beef project of its own, its assets beside it, built as
+  Asteroids is (below), with a smoke autopilot (`autopilot/smoke.autopilot`).
+  - `asteroids/`: libwgf-daslang's Asteroids in Beef, function for function, with libwgf's
+    assets and autopilot playthrough.
+  - `ecs-scene-from-file/`, `ecs-scenes/`, `gfx-model/`, `ui-pinned/`, `ui-widgets/`: libwgf's C
+    examples of the same names, ported line for line, the ones llms.txt's worked lines name. Each
+    draws what libwgf's does, compared screenshot to screenshot.
 
 ## How the types cross
 
@@ -111,7 +116,7 @@ are in `build/`, which git ignores.
 
 The binding passes its test natively (Linux x64) and as wasm32 under node, and Asteroids flies
 its playthrough headless (0 of 11 expectations failed, 2501 frames) and on an Android phone (a
-moto g power 2021, debug). Its web release (`-config=Release -platform=wasm32`) plays in a
+moto g power 2021, debug). The other examples pass their smoke runs, headless and in a window. Its web release (`-config=Release -platform=wasm32`) plays in a
 browser. It doesn't have a Windows or macOS configuration yet, hot reload, or a `check.py`.
 
 ## License

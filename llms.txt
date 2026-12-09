@@ -20,13 +20,13 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 
 ## How do I...
 
-- **A health bar or a name tag over a character**: the UI placed each frame where the actor shows: `wgf_layer2d_world_to_screen` in 2D or `wgf_camera3d_world_to_screen` in 3D, then `wgf_ui_set_position` and `wgf_ui_progress`, the bar's size the style's (`wgf_ui_set_style_value`).
-- **Buttons, panels, and bars drawn from the game's own art (nine-slice)**: a skin a widget: `wgf_ui_set_skin`, `wgf_ui_set_skin_borders`, `wgf_ui_set_skin_patch`.
-- **A part of a loaded model: a wheel, a hand, a turret**: `wgf_model_find_node` returns the glTF node's actor by its name, moved and parented to as any actor; a scene file addresses it by path (`actor car/wheel_fl`).
+- **A health bar or a name tag over a character**: the UI placed each frame where the actor shows: `wgf_layer2d_world_to_screen` in 2D or `wgf_camera3d_world_to_screen` in 3D, then `wgf_ui_set_position` and `wgf_ui_progress`, the bar's size the style's (`wgf_ui_set_style_value`). Example: [ui-pinned](examples/ui-pinned/).
+- **Buttons, panels, and bars drawn from the game's own art (nine-slice)**: a skin a widget: `wgf_ui_set_skin`, `wgf_ui_set_skin_borders`, `wgf_ui_set_skin_patch`. Example: [ui-pinned](examples/ui-pinned/).
+- **A part of a loaded model: a wheel, a hand, a turret**: `wgf_model_find_node` returns the glTF node's actor by its name, moved and parented to as any actor; a scene file addresses it by path (`actor car/wheel_fl`). Example: [gfx-model](examples/gfx-model/).
 - **Find an actor, or walk the tree**: `wgf_actor_find` by a path from a parent, `wgf_layer2d_find` and `wgf_layer3d_find` by a name anywhere on a layer, `wgf_actor_find_with_behavior`, and `wgf_actor_get_child_count` with `wgf_actor_get_child`.
-- **A level, a menu, or a whole scene as a file, not code**: a scene file: `wgf_scene_create_from_file` for a whole scene, `wgf_scene_file_instantiate` for content, `wgf_prefab_spawn` for what is created during play.
-- **A pause menu**: the game suspended and a modal over it: `wgf_loop_set_suspended`, then `wgf_ui_begin_modal`, its buttons, and `wgf_ui_end_modal`, closed where `wgf_ui_is_modal_cancelled`; or a scene of its own pushed over play (`wgf_stage_push_scene`), not opaque (`wgf_scene_set_opaque`).
-- **A title screen, game over, the next level**: scenes on the stage: `wgf_stage_push_scene`, `wgf_stage_pop_scene`, `wgf_stage_replace_scene`, with a transition (`wgf_stage_set_transition`) and a loading scene (`wgf_stage_set_loading_scene`).
+- **A level, a menu, or a whole scene as a file, not code**: a scene file: `wgf_scene_create_from_file` for a whole scene, `wgf_scene_file_instantiate` for content, `wgf_prefab_spawn` for what is created during play. Example: [ecs-scene-from-file](examples/ecs-scene-from-file/).
+- **A pause menu**: the game suspended and a modal over it: `wgf_loop_set_suspended`, then `wgf_ui_begin_modal`, its buttons, and `wgf_ui_end_modal`, closed where `wgf_ui_is_modal_cancelled`; or a scene of its own pushed over play (`wgf_stage_push_scene`), not opaque (`wgf_scene_set_opaque`). Example: [ui-widgets](examples/ui-widgets/).
+- **A title screen, game over, the next level**: scenes on the stage: `wgf_stage_push_scene`, `wgf_stage_pop_scene`, `wgf_stage_replace_scene`, with a transition (`wgf_stage_set_transition`) and a loading scene (`wgf_stage_set_loading_scene`). Example: [ecs-scenes](examples/ecs-scenes/).
 - **One layout for a phone and a desktop**: `wgf_presentation_set`: a design size fitted to any window, and the safe area for a HUD (`wgf_presentation_get_safe_visible`).
 - **Check the game without watching it**: an autopilot file plays it headless, expecting on what the game publishes with `wgf_probe_set_value` and `wgf_probe_set_text`.
 
@@ -167,3 +167,8 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 ## Examples, in Beef
 
 - [asteroids](examples/asteroids/): A whole game: a scene file of prefabs, actions bound to keys, a gamepad and touch, collisions as the world's events, sounds, a probe for its autopilot playthrough, and builds for Linux, the web and Android.
+- [ecs-scene-from-file](examples/ecs-scene-from-file/): Scenes from their files: a title (assets/scenes/title.scene: a 3D layer with its camera, a light, and a model turning, under a 2D layer of text) and a pause menu (assets/scenes/pause.scene: not opaque, so the title shows through it, paused), each made by one call and pushed, without any code that builds them.
+- [ecs-scenes](examples/ecs-scenes/): Scenes and scene flow: a title, play (a shape turning by its motion), a pause menu laid over play (not opaque: play shows through it, paused, frozen), and game over, changed through each transition in turn -- fade, slides, wipe, iris.
+- [gfx-model](examples/gfx-model/): A glTF file on a lit layer, under a circling camera: a model of it is created at once, and the file's nodes appear under it once it has loaded (libwgf's toy car: a body, a see-through cabin, four wheels, emissive headlights, and a spot light at each).
+- [ui-pinned](examples/ui-pinned/): The UI pinned over a 3D world: a name tag and a health bar over each of five walkers, each the screen's UI placed each frame where its head shows (wgf_camera3d_world_to_screen, then wgf_ui_set_position), as a Unity game's screen-space canvas follows a world point.
+- [ui-widgets](examples/ui-widgets/): libwgf's UI widgets, skinned: a settings panel of a star button, a volume slider, a music checkbox, a loading bar, and Load, Save, and Reset buttons, each part drawn from Kenney's UI Pack (CC0, assets/ui/kenney/) as a nine-slice or a bar with caps, in the pack's font.
