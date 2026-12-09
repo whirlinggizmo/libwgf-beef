@@ -74,7 +74,7 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - [wgf_emitter3d.h](binding/Wgf/src/wgf_emitter3d.bf): A 3D particle emitter: an actor that owns many particles, on a 3D layer.
 - [wgf_environment.h](binding/Wgf/src/wgf_environment.bf): An environment: the light all around a 3D layer, from a panorama image.
 - [wgf_light.h](binding/Wgf/src/wgf_light.bf): A light: an actor that lights the layer it is on (wgf_layer3d.h).
-- [wgf_material.h](binding/Wgf/src/wgf_material.bf): A material: how a surface is shaded.
+- [wgf_material.h](binding/Wgf/src/wgf_material.bf): A material: how a surface is shaded, its base color, metallic, roughness, and textures read and set by name.
 - [wgf_mesh.h](binding/Wgf/src/wgf_mesh.bf): A mesh: a shape's triangles on the GPU, drawn by the models created from it (wgf_model.h).
 - [wgf_model.h](binding/Wgf/src/wgf_model.bf): A model: an actor that shows a mesh on a layer (wgf_layer3d.h), lit by the layer's lights.
 - [wgf_shader.h](binding/Wgf/src/wgf_shader.bf): A custom shader: a shader of your own that draws a material.
