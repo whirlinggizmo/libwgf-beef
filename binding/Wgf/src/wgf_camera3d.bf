@@ -38,15 +38,13 @@ extension Api
 
 	/// Sets or gets how near and how far in front of the camera it sees, in units.
 	///
-	/// set_clip returns false unless 0 < `near_z` < `far_z`.
+	/// get_clip returns the near distance as x and the far distance as y. set_clip returns false
+	/// unless 0 < `near_z` < `far_z`.
 	[CLink]
 	public static extern bool wgf_camera3d_set_clip(wgf_actor_t camera, float near_z, float far_z);
 
 	[CLink]
-	public static extern float wgf_camera3d_get_near(wgf_actor_t camera);
-
-	[CLink]
-	public static extern float wgf_camera3d_get_far(wgf_actor_t camera);
+	public static extern wgf_vec2_t wgf_camera3d_get_clip(wgf_actor_t camera);
 
 	/// Sets or gets whether the camera is orthographic (true) or perspective (false) (default:
 	/// perspective).

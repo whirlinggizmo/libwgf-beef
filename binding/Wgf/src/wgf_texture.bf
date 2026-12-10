@@ -229,7 +229,7 @@ extension Api
 	public static extern uint8* wgf_texture_read_get_data(wgf_texture_read_t read);
 
 	[CLink]
-	public static extern int32 wgf_texture_read_get_size(wgf_texture_read_t read);
+	public static extern int32 wgf_texture_read_get_data_size(wgf_texture_read_t read);
 
 	/// Saves a DONE read's pixels as a PNG file at `path`.
 	///

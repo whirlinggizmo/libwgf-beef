@@ -287,12 +287,12 @@ extension Api
 	[CLink]
 	public static extern bool wgf_element_is_checked(wgf_element_t element);
 
-	/// Sets or gets whether a form control is disabled. A disabled control is drawn as RCSS's
-	/// `:disabled` specifies, and doesn't accept input or focus. Returns false for a handle that isn't a
-	/// form control.
+	/// Sets or gets whether a form control is enabled (default: true). A control that isn't enabled is
+	/// drawn as RCSS's `:disabled` specifies, and doesn't accept input or focus. Returns false for a
+	/// handle that isn't a form control.
 	[CLink]
-	public static extern bool wgf_element_set_disabled(wgf_element_t element, bool disabled);
+	public static extern bool wgf_element_set_enabled(wgf_element_t element, bool enabled);
 
 	[CLink]
-	public static extern bool wgf_element_is_disabled(wgf_element_t element);
+	public static extern bool wgf_element_is_enabled(wgf_element_t element);
 }

@@ -6,8 +6,7 @@
 //
 // The tilt is measured from level, and turns with the screen. On the web it comes from the
 // page's device orientation, and on Android from the device's gravity sensor. On a desktop it
-// is UNAVAILABLE. Ask for it with wgf_tilt_request,
-// then read it each frame:
+// is UNAVAILABLE. Ask for it with wgf_tilt_request(true), then read it each frame:
 //
 //   x += speed * wgf_tilt_get_x() * dt;
 //
@@ -27,8 +26,7 @@ namespace Wgf;
 ///
 /// The tilt is measured from level, and turns with the screen. On the web it comes from the
 /// page's device orientation, and on Android from the device's gravity sensor. On a desktop it
-/// is UNAVAILABLE. Ask for it with wgf_tilt_request,
-/// then read it each frame:
+/// is UNAVAILABLE. Ask for it with wgf_tilt_request(true), then read it each frame:
 ///
 ///   x += speed * wgf_tilt_get_x() * dt;
 ///
@@ -62,18 +60,22 @@ extension Api
 	public const wgf_tilt_status_t WGF_TILT_STATUS_UNAVAILABLE = .WGF_TILT_STATUS_UNAVAILABLE;
 	public const wgf_tilt_status_t WGF_TILT_STATUS_NEEDS_HTTPS = .WGF_TILT_STATUS_NEEDS_HTTPS;
 
-	/// Asks for the tilt.
+	/// Asks for the tilt's readings, or stops them.
 	///
-	/// Returns false if it can't be obtained at once (UNAVAILABLE, NEEDS_HTTPS). Returns true once
-	/// requested, and the status then reports how it goes. Requesting again while requested doesn't
-	/// do anything.
+	/// A page's browser may ask the player first, and a desktop doesn't have a sensor. The status
+	/// reports what became of the request (wgf_tilt_get_status).
+	///
+	/// - `on` true asks for the readings. Asking again while asked doesn't do anything.
+	/// - `on` false stops them: the status is OFF, and the tilt reads 0 from then. A permission
+	///   granted stays granted.
+	///
+	/// Returns false if the readings were asked for and can't be obtained at once (UNAVAILABLE,
+	/// NEEDS_HTTPS). Returns true otherwise: the request was made, and the status then reports how
+	/// it goes.
+	///
+	/// The call is named request_ because the platform may refuse it, as every such call is.
 	[CLink]
-	public static extern bool wgf_tilt_request();
-
-	/// Stops the readings: the status is OFF, and the tilt reads 0 from then. A permission granted
-	/// stays granted.
-	[CLink]
-	public static extern void wgf_tilt_release();
+	public static extern bool wgf_tilt_request(bool on);
 
 	[CLink]
 	public static extern wgf_tilt_status_t wgf_tilt_get_status();

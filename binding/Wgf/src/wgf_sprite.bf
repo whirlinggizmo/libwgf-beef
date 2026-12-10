@@ -67,10 +67,10 @@ extension Api
 	/// returns x, y, width, and height. The setter returns false for a handle that isn't a
 	/// sprite.
 	[CLink]
-	public static extern bool wgf_sprite_set_source(wgf_actor_t sprite, float x, float y, float width, float height);
+	public static extern bool wgf_sprite_set_source_rect(wgf_actor_t sprite, float x, float y, float width, float height);
 
 	[CLink]
-	public static extern wgf_vec4_t wgf_sprite_get_source(wgf_actor_t sprite);
+	public static extern wgf_vec4_t wgf_sprite_get_source_rect(wgf_actor_t sprite);
 
 	/// Sets or gets the sprite's size, in its own units.
 	///

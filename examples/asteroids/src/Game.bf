@@ -72,14 +72,14 @@ static class Game
 	static wgf_actor_t RockSpawnToward(int32 size, float x, float y, float angle)
 	{
 		let rock = wgf_prefab_spawn_at(sRockPrefabs[size], sWorld, x, y, 0.0f, 0.0f);
-		let speed = RockSpeed(size) * wgf_random_get_range(0.7f, 1.3f);
+		let speed = RockSpeed(size) * wgf_rng_next_range(WGF_RNG_GLOBAL, 0.7f, 1.3f);
 		wgf_motion_set_velocity(rock, Math.Cos(angle) * speed, Math.Sin(angle) * speed, 0.0f);
-		wgf_motion_set_spin(rock, 0.0f, 0.0f, wgf_random_get_range(-1.5f, 1.5f));
+		wgf_motion_set_spin(rock, 0.0f, 0.0f, wgf_rng_next_range(WGF_RNG_GLOBAL, -1.5f, 1.5f));
 		wgf_behavior_set_param(rock, wgf_actor_find_behavior(rock, "Rock"), "size", scope $"{size}");
 		return rock;
 	}
 
-	static wgf_actor_t RockSpawn(int32 size, float x, float y) => RockSpawnToward(size, x, y, wgf_random_get_range(0.0f, PI * 2.0f));
+	static wgf_actor_t RockSpawn(int32 size, float x, float y) => RockSpawnToward(size, x, y, wgf_rng_next_range(WGF_RNG_GLOBAL, 0.0f, PI * 2.0f));
 
 	static int32 RockSize(wgf_actor_t rock) => (int32)wgf_behavior_get_param_number(rock, wgf_actor_find_behavior(rock, "Rock"), "size");
 
@@ -87,12 +87,12 @@ static class Game
 	static void RockOnCreate(wgf_actor_t rock)
 	{
 		let radius = RockRadius(RockSize(rock));
-		let corners = 9 + wgf_random_get_int(0, 3);
+		let corners = 9 + wgf_rng_next_int(WGF_RNG_GLOBAL, 0, 3);
 		float[24] points = default;
 		for (int32 i < corners)
 		{
 			let a = (float)i / (float)corners * PI * 2.0f;
-			let r = radius * wgf_random_get_range(0.72f, 1.08f);
+			let r = radius * wgf_rng_next_range(WGF_RNG_GLOBAL, 0.72f, 1.08f);
 			points[i * 2] = Math.Cos(a) * r;
 			points[i * 2 + 1] = Math.Sin(a) * r;
 		}
@@ -117,9 +117,9 @@ static class Game
 		wgf_actor_destroy(rock, WGF_ACTOR_DESTROY_CHILDREN);
 		if (size != ROCK_SMALL)
 		{
-			let heading = wgf_random_get_range(0.0f, PI * 2.0f);
+			let heading = wgf_rng_next_range(WGF_RNG_GLOBAL, 0.0f, PI * 2.0f);
 			RockSpawnToward(size + 1, at.x, at.y, heading);
-			RockSpawnToward(size + 1, at.x, at.y, heading + PI * wgf_random_get_range(0.6f, 1.4f));
+			RockSpawnToward(size + 1, at.x, at.y, heading + PI * wgf_rng_next_range(WGF_RNG_GLOBAL, 0.6f, 1.4f));
 		}
 	}
 
@@ -151,7 +151,7 @@ static class Game
 		sCooldown = 0.0f;
 		sSafe = SAFE_FOR;
 		sThrusting = false;
-		wgf_collider_set_enabled(actor, false); // safe while it blinks
+		wgf_actor_set_collidable(actor, false); // safe while it blinks
 		sFlame = wgf_actor_find(actor, "emitter2d"); // its part, found once
 	}
 
@@ -171,7 +171,7 @@ static class Game
 			let blinkOn = ((int32)(sSafe * 8.0f) % 2) == 0;
 			wgf_actor_set_visible(sShip, (sSafe <= 0.0f) || blinkOn);
 			if (sSafe <= 0.0f)
-				wgf_collider_set_enabled(sShip, true); // rocks again
+				wgf_actor_set_collidable(sShip, true); // rocks again
 		}
 
 		let stick = wgf_gamepad_get_stick(0, WGF_GAMEPAD_STICK_LEFT);
@@ -311,17 +311,17 @@ static class Game
 		{
 			// at an edge, away from the ship in the middle, the random numbers drawn in the Haxe
 			// game's order, so a seeded run matches it
-			let side = wgf_random_get_int(0, 3);
+			let side = wgf_rng_next_int(WGF_RNG_GLOBAL, 0, 3);
 			float x = 0.0f;
 			float y = 0.0f;
 			if (side == 1)
 				x = (float)WIDTH;
 			if (side > 1)
-				x = wgf_random_get_range(0.0f, (float)WIDTH);
+				x = wgf_rng_next_range(WGF_RNG_GLOBAL, 0.0f, (float)WIDTH);
 			if (side == 3)
 				y = (float)HEIGHT;
 			if (side < 2)
-				y = wgf_random_get_range(0.0f, (float)HEIGHT);
+				y = wgf_rng_next_range(WGF_RNG_GLOBAL, 0.0f, (float)HEIGHT);
 			RockSpawn(ROCK_LARGE, x, y);
 		}
 	}
@@ -366,8 +366,8 @@ static class Game
 		ShipOnDestroy();
 		for (int i < 6)
 		{
-			let x = wgf_random_get_range(0.0f, (float)WIDTH);
-			let y = wgf_random_get_range(0.0f, (float)HEIGHT);
+			let x = wgf_rng_next_range(WGF_RNG_GLOBAL, 0.0f, (float)WIDTH);
+			let y = wgf_rng_next_range(WGF_RNG_GLOBAL, 0.0f, (float)HEIGHT);
 			RockSpawn(ROCK_LARGE, x, y);
 		}
 	}
@@ -404,7 +404,7 @@ static class Game
 				case WGF_WORLD_EVENT_CREATED:
 					if (wgf_handle_is_alive(actor))
 					{
-						let name = StringView(wgf_behavior_get_name(actor, second));
+						let name = StringView(wgf_actor_get_behavior_name(actor, second));
 						if (name == "Ship")
 							ShipOnCreate(actor);
 						else if (name == "Rock")

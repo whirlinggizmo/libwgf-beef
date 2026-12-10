@@ -39,8 +39,8 @@
 // - The pointer activates the widget it is pressed and released over, and assigns it the focus.
 // - A focus moved by keys or pads is drawn. One assigned by the pointer isn't.
 // - A focused widget that isn't given in a frame loses the focus.
-// - A disabled widget (wgf_ui_set_disabled) is drawn disabled, doesn't answer anything, and is
-//   never focused.
+// - A widget that isn't enabled (wgf_ui_set_enabled) is drawn disabled, doesn't answer anything,
+//   and is never focused.
 //
 // The UI reports when it has the pointer and the keyboard:
 // - The pointer (wgf_input_set_pointer_captured), while it is over a panel, a button, or a box
@@ -102,8 +102,8 @@ namespace Wgf;
 /// - The pointer activates the widget it is pressed and released over, and assigns it the focus.
 /// - A focus moved by keys or pads is drawn. One assigned by the pointer isn't.
 /// - A focused widget that isn't given in a frame loses the focus.
-/// - A disabled widget (wgf_ui_set_disabled) is drawn disabled, doesn't answer anything, and is
-///   never focused.
+/// - A widget that isn't enabled (wgf_ui_set_enabled) is drawn disabled, doesn't answer anything,
+///   and is never focused.
 ///
 /// The UI reports when it has the pointer and the keyboard:
 /// - The pointer (wgf_input_set_pointer_captured), while it is over a panel, a button, or a box
@@ -765,15 +765,16 @@ extension Api
 	[CLink]
 	public static extern bool wgf_ui_tile(char8* id, wgf_texture_t picture, char8* text);
 
-	/// Sets or gets whether the widgets given after it, until it is changed, are disabled.
+	/// Sets or gets whether the widgets given after it, until it is changed, are enabled (default:
+	/// true).
 	///
-	/// A disabled widget is drawn in its disabled state, doesn't answer anything, and is never
-	/// focused. Each UI begins without a disabled widget. Returns false without a UI begun.
+	/// A widget that isn't enabled is drawn in its disabled state, doesn't answer anything, and is
+	/// never focused. Each UI begins enabled. Returns false without a UI begun.
 	[CLink]
-	public static extern bool wgf_ui_set_disabled(bool disabled);
+	public static extern bool wgf_ui_set_enabled(bool enabled);
 
 	[CLink]
-	public static extern bool wgf_ui_is_disabled();
+	public static extern bool wgf_ui_is_enabled();
 
 	/// Returns whether the widget given just before it was activated this frame.
 	///
@@ -1022,7 +1023,7 @@ extension Api
 	public static extern wgf_texture_t wgf_ui_get_skin(wgf_ui_widget_t widget, wgf_ui_part_t part, wgf_ui_state_t state);
 
 	[CLink]
-	public static extern wgf_vec4_t wgf_ui_get_skin_source(wgf_ui_widget_t widget, wgf_ui_part_t part, wgf_ui_state_t state);
+	public static extern wgf_vec4_t wgf_ui_get_skin_source_rect(wgf_ui_widget_t widget, wgf_ui_part_t part, wgf_ui_state_t state);
 
 	[CLink]
 	public static extern bool wgf_ui_set_skin_borders(wgf_ui_widget_t widget, wgf_ui_part_t part, wgf_ui_state_t state, float left, float top, float right, float bottom);

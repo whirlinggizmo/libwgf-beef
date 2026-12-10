@@ -129,16 +129,13 @@ extension Api
 	/// Sets or gets the spacing added between the text's letters and between its lines, in
 	/// logical pixels.
 	///
-	/// Both start at 0. Spacing below 0 tightens the text. The setter returns false for numbers
-	/// that aren't finite.
+	/// Both start at 0. Spacing below 0 tightens the text. The getter returns the letters' spacing as
+	/// x and the lines' as y. The setter returns false for numbers that aren't finite.
 	[CLink]
 	public static extern bool wgf_text_set_spacing(wgf_actor_t text, float letter, float line);
 
 	[CLink]
-	public static extern float wgf_text_get_letter_spacing(wgf_actor_t text);
-
-	[CLink]
-	public static extern float wgf_text_get_line_spacing(wgf_actor_t text);
+	public static extern wgf_vec2_t wgf_text_get_spacing(wgf_actor_t text);
 
 	/// Sets or gets which way the text's block faces on a 3D layer, as a sprite's does
 	/// (wgf_sprite.h).

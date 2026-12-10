@@ -145,7 +145,7 @@ extension Api
 	public static extern uint8* wgf_image_get_data(wgf_image_t image);
 
 	[CLink]
-	public static extern int32 wgf_image_get_size(wgf_image_t image);
+	public static extern int32 wgf_image_get_data_size(wgf_image_t image);
 
 	/// Saves the image as a PNG file at `path`, with libwgf's own writer.
 	///

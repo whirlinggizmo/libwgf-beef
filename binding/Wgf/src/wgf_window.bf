@@ -79,12 +79,14 @@ extension Api
 
 	/// Sets or gets the size inside the window's frame, in logical pixels (default: 1024 by 768).
 	///
+	/// The getter returns the width as x and the height as y.
+	///
 	/// Returns false for a width or height under 1.
 	///
 	/// On the web the window is the page's canvas, and the page sizes it:
 	///
 	/// - Setting the size doesn't change anything there, and returns true.
-	/// - The getters return the canvas's size on the page, before the run and during it.
+	/// - The getter returns the canvas's size on the page, before the run and during it.
 	/// - A page that wants a fixed size specifies one for the canvas in its CSS.
 	///
 	/// A game written for one size sets a presentation (wgf_presentation.h). That fits the game to
@@ -94,10 +96,7 @@ extension Api
 	public static extern bool wgf_window_set_size(int32 width, int32 height);
 
 	[CLink]
-	public static extern int32 wgf_window_get_width();
-
-	[CLink]
-	public static extern int32 wgf_window_get_height();
+	public static extern wgf_vec2_t wgf_window_get_size();
 
 	/// Asks for the window to fill the screen, or to stop (default: off; on Android, on).
 	///
@@ -138,16 +137,13 @@ extension Api
 	/// Sets or gets where the window is: its top-left in the desktop's coordinates.
 	///
 	/// 0, 0 is the top-left of the main monitor. These work only once the window is open. Setting
-	/// returns false, and getting returns 0, where applications don't place their windows: the web, and
-	/// a Wayland desktop, whose compositor places them.
+	/// returns false, and getting returns 0, 0, where applications don't place their windows: the web,
+	/// and a Wayland desktop, whose compositor places them.
 	[CLink]
 	public static extern bool wgf_window_set_position(int32 x, int32 y);
 
 	[CLink]
-	public static extern int32 wgf_window_get_x();
-
-	[CLink]
-	public static extern int32 wgf_window_get_y();
+	public static extern wgf_vec2_t wgf_window_get_position();
 
 	/// Lists the monitors, numbered 0 up to the count, and sets or gets the one the window is on.
 	///
@@ -213,7 +209,7 @@ extension Api
 	[CLink]
 	public static extern bool wgf_window_is_focused();
 
-	/// Returns whether the window's size (wgf_window_get_width, _height) differs from its size as
+	/// Returns whether the window's size (wgf_window_get_size) differs from its size as
 	/// the last frame ended. It is true for that one frame.
 	[CLink]
 	public static extern bool wgf_window_is_resized();
@@ -344,7 +340,7 @@ extension Api
 	[CLink]
 	public static extern bool wgf_window_can_lock_orientation();
 
-	/// Returns which way the window is now, by its shape (wgf_window_get_width against _height).
+	/// Returns which way the window is now, by its shape (wgf_window_get_size).
 	///
 	/// Returns PORTRAIT when it is taller than wide, and LANDSCAPE otherwise. It never returns ANY.
 	[CLink]

@@ -98,5 +98,5 @@ extension Api
 	/// - Two of its actors share the name (warned). Find it by its path from an actor above it
 	///   instead (see wgf_actor_find).
 	[CLink]
-	public static extern wgf_actor_t wgf_layer2d_find(wgf_actor_t layer, char8* name);
+	public static extern wgf_actor_t wgf_layer2d_find_actor(wgf_actor_t layer, char8* name);
 }

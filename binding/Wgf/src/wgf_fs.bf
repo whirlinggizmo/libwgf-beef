@@ -160,7 +160,7 @@ extension Api
 	public static extern uint8* wgf_fs_task_get_data(wgf_fs_task_t task);
 
 	[CLink]
-	public static extern int32 wgf_fs_task_get_size(wgf_fs_task_t task);
+	public static extern int32 wgf_fs_task_get_data_size(wgf_fs_task_t task);
 
 	[CLink]
 	public static extern char8* wgf_fs_task_get_text(wgf_fs_task_t task);

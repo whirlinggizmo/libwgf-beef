@@ -141,9 +141,4 @@ extension Api
 
 	[CLink]
 	public static extern float wgf_follow_get_trauma(wgf_actor_t camera);
-
-	/// Puts the point on the target at once, and the camera with it, as for a respawn or a new
-	/// level.
-	[CLink]
-	public static extern bool wgf_follow_snap(wgf_actor_t camera);
 }

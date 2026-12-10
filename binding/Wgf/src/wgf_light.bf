@@ -98,15 +98,12 @@ extension Api
 	/// - Between them, it fades smoothly.
 	///
 	/// These are glTF's innerConeAngle and outerConeAngle. `outer` is clamped to 0..pi/2, and
-	/// `inner` to 0..outer.
+	/// `inner` to 0..outer. The getter returns `inner` as x and `outer` as y.
 	[CLink]
 	public static extern bool wgf_light_set_spot_cone(wgf_actor_t light, float inner, float outer);
 
 	[CLink]
-	public static extern float wgf_light_get_spot_inner_angle(wgf_actor_t light);
-
-	[CLink]
-	public static extern float wgf_light_get_spot_outer_angle(wgf_actor_t light);
+	public static extern wgf_vec2_t wgf_light_get_spot_cone(wgf_actor_t light);
 
 	/// Sets or gets whether the light casts shadows (default: off).
 	///
@@ -201,13 +198,11 @@ extension Api
 	/// Too little bias and lit surfaces stripe ("shadow acne"). Too much, and a shadow creeps away
 	/// from its caster.
 	///
-	/// set_shadow_bias returns false, and doesn't change anything, if either is negative.
+	/// get_shadow_bias returns `constant` as x and `slope` as y. set_shadow_bias returns false, and
+	/// doesn't change anything, if either is negative.
 	[CLink]
 	public static extern bool wgf_light_set_shadow_bias(wgf_actor_t light, float constant, float slope);
 
 	[CLink]
-	public static extern float wgf_light_get_shadow_bias_constant(wgf_actor_t light);
-
-	[CLink]
-	public static extern float wgf_light_get_shadow_bias_slope(wgf_actor_t light);
+	public static extern wgf_vec2_t wgf_light_get_shadow_bias(wgf_actor_t light);
 }

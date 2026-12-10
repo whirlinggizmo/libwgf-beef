@@ -40,7 +40,7 @@
 // - no offset
 // - layer 1
 // - a mask of every layer (-1)
-// - enabled
+// - collidable
 //
 // Every call returns false (or 0) for an actor without a collider.
 
@@ -86,7 +86,7 @@ namespace Wgf;
 /// - no offset
 /// - layer 1
 /// - a mask of every layer (-1)
-/// - enabled
+/// - collidable
 ///
 /// Every call returns false (or 0) for an actor without a collider.
 [AllowDuplicates]
@@ -172,29 +172,32 @@ extension Api
 	///
 	/// A pair meets when either side's mask has the other's layer. Clearing one collider's mask
 	/// doesn't stop another collider, whose mask has its layer, from meeting it. To make a collider
-	/// not meet anything, switch it off (see wgf_collider_set_enabled).
+	/// not meet anything, make it not collidable (see wgf_actor_set_collidable).
 	[CLink]
-	public static extern bool wgf_collider_set_layer(wgf_actor_t actor, int32 layer);
+	public static extern bool wgf_collider_set_collision_layer(wgf_actor_t actor, int32 layer);
 
 	[CLink]
-	public static extern int32 wgf_collider_get_layer(wgf_actor_t actor);
+	public static extern int32 wgf_collider_get_collision_layer(wgf_actor_t actor);
 
 	[CLink]
-	public static extern bool wgf_collider_set_mask(wgf_actor_t actor, int32 mask);
+	public static extern bool wgf_collider_set_collision_mask(wgf_actor_t actor, int32 mask);
 
 	[CLink]
-	public static extern int32 wgf_collider_get_mask(wgf_actor_t actor);
+	public static extern int32 wgf_collider_get_collision_mask(wgf_actor_t actor);
 
-	/// Switches the collider on or off, or gets whether it is on (default: on).
+	/// Sets or gets whether the actor's collider takes part in meetings (default: true).
 	///
-	/// A collider switched off doesn't meet anything, from either side. A pair it was in ends, raising
-	/// TRIGGER_EXIT at the next tick. Its radius, layer, and mask are retained, so when it is switched
-	/// on again it meets as they specify. Use it for a ship that can't be hit while it blinks.
+	/// A collider that isn't collidable doesn't meet anything, from either side. A pair it was in
+	/// ends, raising TRIGGER_EXIT at the next tick. Its radius, layer, and mask are retained, so when
+	/// it is collidable again it meets as they specify. Use it for a ship that can't be hit while it
+	/// blinks.
+	///
+	/// Returns false if the actor doesn't have a collider.
 	[CLink]
-	public static extern bool wgf_collider_set_enabled(wgf_actor_t actor, bool enabled);
+	public static extern bool wgf_actor_set_collidable(wgf_actor_t actor, bool collidable);
 
 	[CLink]
-	public static extern bool wgf_collider_is_enabled(wgf_actor_t actor);
+	public static extern bool wgf_actor_is_collidable(wgf_actor_t actor);
 
 	/// Fills `out` with the actors whose colliders this one overlaps as of the last tick, as many
 	/// as fit in `count`. Returns how many it filled.

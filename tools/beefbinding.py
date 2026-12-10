@@ -10,8 +10,9 @@ types cross", describes each):
     names, so `using static Wgf.Api;` lets an application write WGF_KEY_SPACE as C does; a
     flags enum's ("flags": true, wgf_*_flag_t) constants are uint32, combined with | and passed
     to the calls that take its flags as a number (WGF_WINDOW_FLAG_MSAA | WGF_WINDOW_FLAG_VSYNC_OFF);
-  - each numeric #define as a constant, and each stock color (WGF_COLOR_RED, a call in C) as
-    a property that calls wgf_color_get;
+  - each constant (libwgf-api.json's `constants`): a number as a const, and a call
+    (WGF_COLOR_RED, wgf_color_get(WGF_COLOR_STOCK_RED); WGF_RNG_GLOBAL) as a property that
+    makes the call each time it is read, its enum arguments checked against its parameters;
   - each exported call as a [CLink] extern under its C name;
   - each `static inline` call (the math) through a C shim, binding/Wgf/wgf_inline.c, which
     the Wgf project compiles: one exported wrapper a call, named wgfbeef_<name>, which the
@@ -163,16 +164,9 @@ def write_beef(api, mark):
                         members.append(f'\tpublic const uint32 {value} = {number};\n')
                     else:
                         members.append(f'\tpublic const {name} {value} = .{value};\n')
-        defines = [(n, v) for n, (v, h) in api.defines.items() if h == header]
-        for name, value in defines:
-            value = value.strip()
-            if value.isdigit():
-                members.append(f'\tpublic const int32 {name} = {value};\n')
-            elif value.startswith('wgf_color_get(') and value.endswith(')'):
-                stock = value[len('wgf_color_get('):-1]
-                if stock not in api.enum_values:
-                    raise BeefError(f"{name}: {stock} isn't an enum value")
-                members.append(f'\tpublic static wgf_color_t {name} => wgf_color_get(.{stock});\n')
+        for c in api.constants.values():
+            if c['header'] == header:
+                members.append(constant(c, api))
         for _, name in sorted(by_header.get(header, [])):
             fn = api.functions[name]
             if not bindable(fn):
@@ -186,6 +180,31 @@ def write_beef(api, mark):
             out.append('\nextension Api\n{\n' + ''.join(members).lstrip('\n') + '}\n')
         files[header_file(header)] = ''.join(out)
     return files
+
+
+def constant(c, api):
+    """A constant's member of Api: a number as a const, a call as a property that makes it."""
+    name, type_ = c['name'], beef_type(c['type'], api, c['name'])
+    if 'value' in c:
+        value = c['value']
+        if type_ == 'float':
+            value = f'{float(value)!r}f'
+        return f'\tpublic const {type_} {name} = {value};\n'
+    fn = api.functions.get(c['call'])
+    if fn is None or not bindable(fn):
+        raise BeefError(f"{name}: {c['call']} isn't a bound call")
+    if len(c['args']) != len(fn.params):
+        raise BeefError(f"{name}: {c['call']} takes {len(fn.params)} arguments, given {len(c['args'])}")
+    args = []
+    for arg, p in zip(c['args'], fn.params):
+        if isinstance(arg, str):  # a value of the enum its parameter accepts
+            enum = api.enums.get(p.type)
+            if enum is None or arg not in (v for v, _ in enum.values):
+                raise BeefError(f"{name}: {arg} isn't a value of {c['call']}'s parameter {p.name} ({p.type})")
+            args.append(f'.{arg}')
+        else:
+            args.append(str(arg))
+    return f'\tpublic static {type_} {name} => {c["call"]}({", ".join(args)});\n'
 
 
 def write_shim(api, mark):

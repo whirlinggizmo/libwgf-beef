@@ -48,26 +48,43 @@ extension Api
 	public const wgf_frame_stat_t WGF_FRAME_STAT_COST_P95 = .WGF_FRAME_STAT_COST_P95;
 	public const wgf_frame_stat_t WGF_FRAME_STAT_COST_SLOWEST = .WGF_FRAME_STAT_COST_SLOWEST;
 
-	/// Shows, hides, or reports the frame-rate overlay, for an application under development.
+	/// Sets or gets whether the frame-rate overlay is shown, for an application under development
+	/// (default: false).
 	///
 	/// The overlay reads "<fps> FPS <cost> ms": the frames a second, and a frame's own cost
-	/// (see wgf_loop.h). The runtime draws it every frame, over everything the application drew.
-	///
-	/// - (x, y) is its position, in logical pixels.
-	/// - `font` is the font to draw it in. 0 is the built-in font.
-	/// - `size` is its size. A size of 0 or less doesn't draw anything, so it isn't shown.
-	/// - `color` is its color.
-	///
-	/// It is off by default. Showing it again moves or restyles it. An application that never shows
-	/// it doesn't link any of it.
+	/// (see wgf_loop.h). The runtime draws it every frame, over everything the application drew,
+	/// as wgf_debug_set_fps_style specifies. An application that never shows it doesn't link its
+	/// drawing.
 	[CLink]
-	public static extern void wgf_debug_show_fps(wgf_font_t font, float x, float y, float size, wgf_color_t color);
+	public static extern void wgf_debug_set_fps_visible(bool visible);
 
 	[CLink]
-	public static extern void wgf_debug_hide_fps();
+	public static extern bool wgf_debug_is_fps_visible();
+
+	/// Sets how the frame-rate overlay is drawn, shown or not.
+	///
+	/// - `font` is the font to draw it in (default: 0, the built-in font).
+	/// - (x, y) is its position, in logical pixels (default: 12, 10).
+	/// - `size` is its size (default: 16).
+	/// - `color` is its color (default: lime, #00FF00).
+	///
+	/// Returns false, and doesn't change anything, if `size` isn't above 0 or a number isn't finite.
+	///
+	/// The getters return each value as it is now.
+	[CLink]
+	public static extern bool wgf_debug_set_fps_style(wgf_font_t font, float x, float y, float size, wgf_color_t color);
 
 	[CLink]
-	public static extern bool wgf_debug_is_fps_shown();
+	public static extern wgf_font_t wgf_debug_get_fps_font();
+
+	[CLink]
+	public static extern wgf_vec2_t wgf_debug_get_fps_position();
+
+	[CLink]
+	public static extern float wgf_debug_get_fps_size();
+
+	[CLink]
+	public static extern wgf_color_t wgf_debug_get_fps_color();
 
 	/// Returns a stat of the frames in the last half second.
 	///

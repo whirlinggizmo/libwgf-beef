@@ -86,14 +86,14 @@ extension Api
 	[CLink]
 	public static extern wgf_actor_t wgf_layer3d_get_camera(wgf_actor_t layer);
 
-	/// Returns the actor on this layer named `name`, as wgf_layer2d_find does.
+	/// Returns the actor on this layer named `name`, as wgf_layer2d_find_actor does.
 	///
 	/// It looks the name up in an index, never by walking the tree.
 	///
 	/// Returns 0 if there isn't an actor with that name, if `layer` isn't a 3D layer, or if the name
 	/// is shared (warned).
 	[CLink]
-	public static extern wgf_actor_t wgf_layer3d_find(wgf_actor_t layer, char8* name);
+	public static extern wgf_actor_t wgf_layer3d_find_actor(wgf_actor_t layer, char8* name);
 
 	/// Returns the nearest actor on this layer that a ray meets.
 	///

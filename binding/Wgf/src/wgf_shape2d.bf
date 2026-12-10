@@ -45,7 +45,7 @@ extension Api
 	/// Returns the shape's kind, set by the calls below, or NONE for a handle that isn't a 2D
 	/// shape.
 	[CLink]
-	public static extern wgf_shape2d_kind_t wgf_shape2d_get_kind(wgf_actor_t shape);
+	public static extern wgf_shape2d_kind_t wgf_shape2d_get_shape(wgf_actor_t shape);
 
 	/// Makes the shape a rectangle `width` by `height`, centered on its actor's position unless
 	/// its pivot is set. So are a sprite, a rectangle collider (wgf_collider.h), and an arcade

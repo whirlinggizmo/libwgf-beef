@@ -23,8 +23,8 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - **A health bar or a name tag over a character**: the UI placed each frame where the actor shows: `wgf_layer2d_world_to_screen` in 2D or `wgf_camera3d_world_to_screen` in 3D, then `wgf_ui_set_position` and `wgf_ui_progress`, the bar's size the style's (`wgf_ui_set_style_value`). Example: [ui-pinned](examples/ui-pinned/).
 - **Buttons, panels, and bars drawn from the game's own art (nine-slice)**: a skin a widget: `wgf_ui_set_skin`, `wgf_ui_set_skin_borders`, `wgf_ui_set_skin_patch`. Example: [ui-pinned](examples/ui-pinned/).
 - **A part of a loaded model: a wheel, a hand, a turret**: `wgf_model_find_node` returns the glTF node's actor by its name, moved and parented to as any actor; a scene file addresses it by path (`actor car/wheel_fl`). Example: [gfx-model](examples/gfx-model/).
-- **Find an actor, or walk the tree**: `wgf_actor_find` by a path from a parent, `wgf_layer2d_find` and `wgf_layer3d_find` by a name anywhere on a layer, `wgf_actor_find_with_behavior`, and `wgf_actor_get_child_count` with `wgf_actor_get_child`.
-- **A level, a menu, or a whole scene as a file, not code**: a scene file: `wgf_scene_create_from_file` for a whole scene, `wgf_scene_file_instantiate` for content, `wgf_prefab_spawn` for what is created during play. Example: [ecs-scene-from-file](examples/ecs-scene-from-file/).
+- **Find an actor, or walk the tree**: `wgf_actor_find` by a path from a parent, `wgf_layer2d_find_actor` and `wgf_layer3d_find_actor` by a name anywhere on a layer, `wgf_actor_find_with_behavior`, and `wgf_actor_get_child_count` with `wgf_actor_get_child`.
+- **A level, a menu, or a whole scene as a file, not code**: a scene file: `wgf_scene_create_from_file` for a whole scene, `wgf_scene_file_spawn` for content, `wgf_prefab_spawn` for what is created during play. Example: [ecs-scene-from-file](examples/ecs-scene-from-file/).
 - **A pause menu**: the game suspended and a modal over it: `wgf_loop_set_suspended`, then `wgf_ui_begin_modal`, its buttons, and `wgf_ui_end_modal`, closed where `wgf_ui_is_modal_cancelled`; or a scene of its own pushed over play (`wgf_stage_push_scene`), not opaque (`wgf_scene_set_opaque`). Example: [ui-widgets](examples/ui-widgets/).
 - **A title screen, game over, the next level**: scenes on the stage: `wgf_stage_push_scene`, `wgf_stage_pop_scene`, `wgf_stage_replace_scene`, with a transition (`wgf_stage_set_transition`) and a loading scene (`wgf_stage_set_loading_scene`). Example: [ecs-scenes](examples/ecs-scenes/).
 - **One layout for a phone and a desktop**: `wgf_presentation_set`: a design size fitted to any window, and the safe area for a HUD (`wgf_presentation_get_safe_visible`).
@@ -65,7 +65,7 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - [wgf_sprite_batch.h](binding/Wgf/src/wgf_sprite_batch.bf): A sprite batch: one actor that draws many quads of one texture on a 2D layer, in one draw.
 - [wgf_text.h](binding/Wgf/src/wgf_text.bf): A text actor: a string drawn in a font.
 - [wgf_tilemap.h](binding/Wgf/src/wgf_tilemap.bf): A Tiled map (mapeditor.org), loaded as a resource (wgf_resource.h).
-- [wgf_tilemap_layer.h](binding/Wgf/src/wgf_tilemap_layer.bf): A placed map's layer (WGF_ACTOR_KIND_TILEMAP_LAYER), created by wgf_tilemap_instantiate.
+- [wgf_tilemap_layer.h](binding/Wgf/src/wgf_tilemap_layer.bf): A placed map's layer (WGF_ACTOR_KIND_TILEMAP_LAYER), created by wgf_tilemap_spawn.
 
 ## Draw in 3D: models, materials, lights, shadows
 
@@ -82,11 +82,11 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 
 ## Move things over time: cameras that follow, tweens, curves
 
-- [wgf_ease.h](binding/Wgf/src/wgf_ease.bf): An easing: how a tween (wgf_tween.h) runs from its start to its end.
+- [wgf_easing.h](binding/Wgf/src/wgf_easing.bf): An easing: how a tween (wgf_tween.h) runs from its start to its end.
 - [wgf_fly.h](binding/Wgf/src/wgf_fly.bf): Cameras flown by input: free-fly and first-person.
 - [wgf_follow.h](binding/Wgf/src/wgf_follow.bf): Cameras that follow a target actor: 2D follow, 3D follow, and 3D orbit.
 - [wgf_spline.h](binding/Wgf/src/wgf_spline.bf): A spline: a path through or near a list of points.
-- [wgf_tween.h](binding/Wgf/src/wgf_tween.bf): Tweens: move a number, or an actor's position, turn, or scale, to a value over seconds on an ease (wgf_ease.h).
+- [wgf_tween.h](binding/Wgf/src/wgf_tween.bf): Tweens: move a number, or an actor's position, turn, or scale, to a value over seconds on an ease (wgf_easing.h).
 
 ## Input: keys, mouse, touch, gamepads, actions
 
@@ -157,7 +157,7 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 
 - [wgf_mat4.h](binding/Wgf/src/wgf_mat4.bf): A 4 by 4 matrix: 16 floats, column by column (m[column * 4 + row]), without padding.
 - [wgf_quat.h](binding/Wgf/src/wgf_quat.bf): A rotation, as a unit quaternion: 4 floats, x y z w, without padding.
-- [wgf_random.h](binding/Wgf/src/wgf_random.bf): Random numbers from one seeded generator for the whole application, so a run can be repeated.
+- [wgf_rng.h](binding/Wgf/src/wgf_rng.bf): Random numbers from seeded generators, so a run can be repeated.
 - [wgf_scalar.h](binding/Wgf/src/wgf_scalar.bf): Math on single numbers that a game would otherwise write for itself.
 - [wgf_trig.h](binding/Wgf/src/wgf_trig.bf): Trigonometry with the same bits on every target, so a simulation started from the same numbers runs the same natively and in a browser.
 - [wgf_vec2.h](binding/Wgf/src/wgf_vec2.bf): A vector of 2 floats, in order, without padding.

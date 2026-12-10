@@ -34,8 +34,8 @@
 //
 // An emitter's own particles are unsorted. They don't cast a shadow, and aren't culled.
 //
-// An emitter's random numbers are its own, seeded from wgf_random as it is created. So an autopilot
-// run's particles are the same every time.
+// An emitter's random numbers are its own, seeded from the global generator (WGF_RNG_GLOBAL) as it
+// is created. So an autopilot run's particles are the same every time.
 //
 // An emitter retains a reference to its texture. Emitters are actors (wgf_actor.h): place, parent,
 // and destroy them with the actor calls.
@@ -67,10 +67,10 @@ extension Api
 	/// pixels (default: the whole texture). A width or height of 0 or less goes back to the whole
 	/// texture.
 	[CLink]
-	public static extern bool wgf_emitter3d_set_source(wgf_actor_t emitter, float x, float y, float width, float height);
+	public static extern bool wgf_emitter3d_set_source_rect(wgf_actor_t emitter, float x, float y, float width, float height);
 
 	[CLink]
-	public static extern wgf_vec4_t wgf_emitter3d_get_source(wgf_actor_t emitter);
+	public static extern wgf_vec4_t wgf_emitter3d_get_source_rect(wgf_actor_t emitter);
 
 	/// Sets or gets a flipbook: the source split into `columns` by `rows` frames, left to right, then
 	/// top to bottom (default: one frame).
@@ -121,7 +121,8 @@ extension Api
 	/// - set_max returns false for a `count` below 1 or above 65536. It refuses rather than clamps,
 	///   since fewer particles than requested is a different effect.
 	/// - set_life sets each particle's life, in seconds, between `min_seconds` and `max_seconds`
-	///   (default: 1). It returns false for a min of 0 or less, or a max below the min.
+	///   (default: 1). It returns false for a min of 0 or less, or a max below the min. get_life
+	///   returns the min as x and the max as y.
 	[CLink]
 	public static extern bool wgf_emitter3d_set_rate(wgf_actor_t emitter, float per_second);
 
@@ -150,10 +151,7 @@ extension Api
 	public static extern bool wgf_emitter3d_set_life(wgf_actor_t emitter, float min_seconds, float max_seconds);
 
 	[CLink]
-	public static extern float wgf_emitter3d_get_life_min(wgf_actor_t emitter);
-
-	[CLink]
-	public static extern float wgf_emitter3d_get_life_max(wgf_actor_t emitter);
+	public static extern wgf_vec2_t wgf_emitter3d_get_life(wgf_actor_t emitter);
 
 	/// Starts over as if the steady rate had been running for `seconds`: smoke already rising when it
 	/// appears.
@@ -262,15 +260,13 @@ extension Api
 	/// - `per_second` is about how many times a second its course turns (default: 1).
 	///
 	/// The course starts on the particle's path. Its motion, for alignment and stretch, includes the
-	/// stray. Returns false if either is below 0.
+	/// stray. The getter returns `distance` as x and `per_second` as y. Returns false if either is
+	/// below 0.
 	[CLink]
 	public static extern bool wgf_emitter3d_set_wander(wgf_actor_t emitter, float distance, float per_second);
 
 	[CLink]
-	public static extern float wgf_emitter3d_get_wander_distance(wgf_actor_t emitter);
-
-	[CLink]
-	public static extern float wgf_emitter3d_get_wander_rate(wgf_actor_t emitter);
+	public static extern wgf_vec2_t wgf_emitter3d_get_wander(wgf_actor_t emitter);
 
 	/// Sets or gets orbit: each particle circles a line through where the emitter was at its birth
 	/// (default: none).
@@ -280,29 +276,25 @@ extension Api
 	///
 	/// Each particle's speed is picked between `min` and `max`, in radians a second, positive
 	/// counterclockwise seen from where that line points. Its whole path turns, its own motion
-	/// included, so a particle thrown outward spirals.
+	/// included, so a particle thrown outward spirals. The getter returns the min as x and the max
+	/// as y.
 	[CLink]
 	public static extern bool wgf_emitter3d_set_orbit(wgf_actor_t emitter, float min, float max);
 
 	[CLink]
-	public static extern float wgf_emitter3d_get_orbit_min(wgf_actor_t emitter);
-
-	[CLink]
-	public static extern float wgf_emitter3d_get_orbit_max(wgf_actor_t emitter);
+	public static extern wgf_vec2_t wgf_emitter3d_get_orbit(wgf_actor_t emitter);
 
 	/// Sets or gets pulse: each particle's alpha beats `per_second` times a second, on a phase of its
 	/// own, for twinkling.
 	///
 	/// At each beat's low, the alpha falls by `depth` of itself (0..1, clamped). Defaults: a rate of 0
-	/// (none), and a depth of 1 (to clear). Returns false for a rate below 0.
+	/// (none), and a depth of 1 (to clear). The getter returns the rate as x and the depth as y.
+	/// Returns false for a rate below 0.
 	[CLink]
 	public static extern bool wgf_emitter3d_set_pulse(wgf_actor_t emitter, float per_second, float depth);
 
 	[CLink]
-	public static extern float wgf_emitter3d_get_pulse_rate(wgf_actor_t emitter);
-
-	[CLink]
-	public static extern float wgf_emitter3d_get_pulse_depth(wgf_actor_t emitter);
+	public static extern wgf_vec2_t wgf_emitter3d_get_pulse(wgf_actor_t emitter);
 
 	/// Sets or gets whether particles move with the emitter, like an aura around a moving character
 	/// (default: off).
@@ -411,15 +403,13 @@ extension Api
 	public static extern wgf_color_t wgf_emitter3d_get_birth_color(wgf_actor_t emitter);
 
 	/// Sets or gets spin, in radians a second, between `min` and `max`, from a random angle (default:
-	/// none). Positive is clockwise as the camera sees it.
+	/// none). Positive is clockwise as the camera sees it. The getter returns the min as x and the max
+	/// as y.
 	[CLink]
 	public static extern bool wgf_emitter3d_set_spin(wgf_actor_t emitter, float min, float max);
 
 	[CLink]
-	public static extern float wgf_emitter3d_get_spin_min(wgf_actor_t emitter);
-
-	[CLink]
-	public static extern float wgf_emitter3d_get_spin_max(wgf_actor_t emitter);
+	public static extern wgf_vec2_t wgf_emitter3d_get_spin(wgf_actor_t emitter);
 
 	/// Sets or gets how particles use alpha, one of wgf_material.h's modes (default: ADD, for glows,
 	/// sparks, and fire), and the cutoff MASK cuts out below (default: 0.5, clamped to 0..1).
@@ -434,8 +424,8 @@ extension Api
 	[CLink]
 	public static extern float wgf_emitter3d_get_alpha_cutoff(wgf_actor_t emitter);
 
-	/// Sets or gets where the emitter's random numbers start (default: drawn from wgf_random as it is
-	/// created). The same seed and settings yield the same particles. The getter returns the seed as
+	/// Sets or gets where the emitter's random numbers start (default: drawn from the global generator as
+	/// it is created). The same seed and settings yield the same particles. The getter returns the seed as
 	/// last set.
 	[CLink]
 	public static extern bool wgf_emitter3d_set_seed(wgf_actor_t emitter, int32 seed);

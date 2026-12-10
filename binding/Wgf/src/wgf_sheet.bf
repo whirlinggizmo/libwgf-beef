@@ -7,7 +7,8 @@
 // A clip is a run of the sheet's frames, each shown for a while, in a direction. A sprite
 // (wgf_sprite.h) playing a clip has its region set to the frame showing as the frames go by.
 //
-// A sheet is a resource (wgf_resource.h). It is created in one of two ways:
+// A sheet is a resource (wgf_resource.h), released with wgf_resource_release. It is created in
+// one of two ways:
 // - a grid cut from a texture, READY at once;
 // - an atlas from a texture packer, read from its file.
 //
@@ -82,11 +83,6 @@ extension Api
 	/// room for another sheet.
 	[CLink]
 	public static extern wgf_sheet_t wgf_sheet_create(char8* path);
-
-	/// Releases one reference to the sheet (as wgf_resource_release does). Releasing a grid's only
-	/// reference frees it.
-	[CLink]
-	public static extern void wgf_sheet_destroy(wgf_sheet_t sheet);
 
 	[CLink]
 	public static extern wgf_texture_t wgf_sheet_get_texture(wgf_sheet_t sheet);

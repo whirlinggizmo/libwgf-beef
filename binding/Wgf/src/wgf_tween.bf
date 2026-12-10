@@ -2,7 +2,7 @@
 //
 // wgf_tween.h
 //
-// Tweens: move a number, or an actor's position, turn, or scale, to a value over seconds on an ease (wgf_ease.h).
+// Tweens: move a number, or an actor's position, turn, or scale, to a value over seconds on an ease (wgf_easing.h).
 
 using System;
 
@@ -14,7 +14,7 @@ public typealias wgf_tween_t = wgf_handle_t;
 extension Api
 {
 	/// Tweens: move a number, or an actor's position, turn, or scale, to a value over seconds on an
-	/// ease (wgf_ease.h).
+	/// ease (wgf_easing.h).
 	///
 	/// Tweens step on the tick clock (wgf_loop.h), so an autopilot's run is the same each time.
 	///
@@ -39,7 +39,7 @@ extension Api
 	public static extern wgf_tween_t wgf_tween_move(wgf_actor_t actor, float x, float y, float z, float seconds, wgf_easing_t easing);
 
 	[CLink]
-	public static extern wgf_tween_t wgf_tween_turn(wgf_actor_t actor, float x, float y, float z, float seconds, wgf_easing_t easing);
+	public static extern wgf_tween_t wgf_tween_rotate(wgf_actor_t actor, float x, float y, float z, float seconds, wgf_easing_t easing);
 
 	[CLink]
 	public static extern wgf_tween_t wgf_tween_scale(wgf_actor_t actor, float x, float y, float z, float seconds, wgf_easing_t easing);

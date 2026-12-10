@@ -65,7 +65,7 @@ extension Api
 
 	/// Returns the behavior's name. The actor owns the string, valid while the behavior is.
 	[CLink]
-	public static extern char8* wgf_behavior_get_name(wgf_actor_t actor, int32 behavior);
+	public static extern char8* wgf_actor_get_behavior_name(wgf_actor_t actor, int32 behavior);
 
 	/// Sets or gets a parameter, as text.
 	///
@@ -80,7 +80,7 @@ extension Api
 	/// A value starting with '@' refers to another actor. The actor is found once, when the value
 	/// is set, and again when all of a scene file's actors are created. It is then stored, so
 	/// get_param_actor returns it without a search.
-	/// - "@start_gate" is the one actor with that name on this actor's layer (wgf_layer2d_find).
+	/// - "@start_gate" is the one actor with that name on this actor's layer (wgf_layer2d_find_actor).
 	/// - "@car/wheel_rl" is a path from that actor (wgf_actor_find).
 	/// - "@./flame" is a path from this actor, and "@../gun" a path from its parent.
 	///

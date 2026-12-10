@@ -33,7 +33,7 @@ PIN = os.path.join(ROOT, 'binding', 'libwgf-api.json')
 LLMS = os.path.join(ROOT, 'llms.txt')
 DOCS = os.path.join(ROOT, 'docs')
 GUIDES = ['scene-files.md', 'autopilot-files.md']  # libwgf's file formats' guides (WGF_HOME/docs), copied at a pin
-FORMAT = 2  # the libwgf-api.json format this reads
+FORMAT = 3  # the libwgf-api.json format this reads
 
 
 def load(path):
@@ -46,7 +46,7 @@ def load(path):
     # a function's place among its header's declarations, from the header's order
     place = {name: i for h in j['headers'] for i, name in enumerate(h['order'])}
     api = ns(headers=[h['path'] for h in j['headers']], functions={}, enums={}, enum_values=set(), structs={},
-             typedefs={}, defines={}, type_docs={},
+             typedefs={}, constants={}, type_docs={},
              header_info={h['path']: {k: h.get(k, '') for k in ('group', 'purpose', 'overview')} for h in j['headers']},
              index=j.get('index', {'groups': [], 'how': []}))
     for f in j['functions']:
@@ -64,8 +64,8 @@ def load(path):
     for t in j['typedefs']:
         api.typedefs[t['name']] = (t['type'], t['header'])
         api.type_docs[t['name']] = t.get('doc', '')
-    for d in j['defines']:
-        api.defines[d['name']] = (d['value'], d['header'])
+    for c in j['constants']:  # a number ({value}) or a call made each time it's read ({call, args})
+        api.constants[c['name']] = c
     return api, {'version': j['version'], 'api_digest': j['api_digest']}
 
 

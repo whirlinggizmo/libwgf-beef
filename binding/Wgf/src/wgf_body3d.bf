@@ -172,16 +172,16 @@ extension Api
 	///   mask. That goes for a moving body and a static one too.
 	/// - Two static bodies never meet.
 	[CLink]
-	public static extern bool wgf_body3d_set_layer(wgf_actor_t actor, int32 layer);
+	public static extern bool wgf_body3d_set_collision_layer(wgf_actor_t actor, int32 layer);
 
 	[CLink]
-	public static extern int32 wgf_body3d_get_layer(wgf_actor_t actor);
+	public static extern int32 wgf_body3d_get_collision_layer(wgf_actor_t actor);
 
 	[CLink]
-	public static extern bool wgf_body3d_set_mask(wgf_actor_t actor, int32 mask);
+	public static extern bool wgf_body3d_set_collision_mask(wgf_actor_t actor, int32 mask);
 
 	[CLink]
-	public static extern int32 wgf_body3d_get_mask(wgf_actor_t actor);
+	public static extern int32 wgf_body3d_get_collision_mask(wgf_actor_t actor);
 
 	/// Sets or gets the body's velocity and spin, in its layer's space, or gives it a push.
 	///
