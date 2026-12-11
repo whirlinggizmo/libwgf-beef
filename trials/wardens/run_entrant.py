@@ -39,8 +39,13 @@ socket (helix's private_display, Xvfb drawn by Mesa on the CPU), without sound. 
 (usage, cost, turns, duration) goes to result.json, stderr to stderr.log, the start and end to
 run.log.
 
+A run waits for this machine's quiet turn, one queue shared with the other sessions (`quiet-turn
+run`, ~/.local/bin; --who names the run's session, libwgf-beef by default), and holds it to its
+end, as libwgf's runner does (c5cb6e4b); where quiet-turn isn't installed, or the caller holds the
+machine's turn already (QUIET_TURN_HELD), it runs at once.
+
 --command runs a shell command in the entrant's environment in place of claude, to check the
-harness. Linux only (bubblewrap, Xvfb). Python, standard library only.
+harness, without waiting for a turn. Linux only (bubblewrap, Xvfb). Python, standard library only.
 """
 import argparse
 import json
@@ -201,7 +206,12 @@ def main():
     parser.add_argument('--model', default='sonnet')
     parser.add_argument('--hours', type=float, default=3)
     parser.add_argument('--command')
+    parser.add_argument('--who', default='libwgf-beef', help="the session the run is quiet-turn's (libwgf-beef's by default)")
     args = parser.parse_args()
+    queue = shutil.which('quiet-turn')
+    if queue and not args.command and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(','):
+        os.execv(queue, [queue, 'run', '--who', args.who, '--note', f'Wardens entrant {args.entrant.name}', '--',
+                         sys.executable, os.path.abspath(sys.argv[0]), *sys.argv[1:]])
     entrant, inputs, helix = args.entrant.resolve(), args.inputs.resolve(), args.helix.resolve()
     if not (helix / 'docs/trials/templates/wardens/spec.md').exists():
         sys.exit(f"run_entrant: {helix} doesn't have docs/trials/templates/wardens/spec.md (helix's checkout: --helix)")
