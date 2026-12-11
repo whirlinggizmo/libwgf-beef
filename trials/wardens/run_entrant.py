@@ -41,7 +41,7 @@ run.log.
 
 A run waits for this machine's quiet turn, one queue shared with the other sessions (`quiet-turn
 run`, ~/.local/bin; --who names the run's session, libwgf-beef by default), and holds it to its
-end, as libwgf's runner does (c5cb6e4b); where quiet-turn isn't installed, or the caller holds the
+end (--expect: --hours, and 15 minutes to set up and finish), as libwgf's runner does (c5cb6e4b); where quiet-turn isn't installed, or the caller holds the
 machine's turn already (QUIET_TURN_HELD), it runs at once.
 
 --command runs a shell command in the entrant's environment in place of claude, to check the
@@ -210,7 +210,7 @@ def main():
     args = parser.parse_args()
     queue = shutil.which('quiet-turn')
     if queue and not args.command and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(','):
-        os.execv(queue, [queue, 'run', '--who', args.who, '--note', f'Wardens entrant {args.entrant.name}', '--',
+        os.execv(queue, [queue, 'run', '--who', args.who, '--expect', str(round(args.hours * 60 + 15)), '--note', f'Wardens entrant {args.entrant.name}', '--',
                          sys.executable, os.path.abspath(sys.argv[0]), *sys.argv[1:]])
     entrant, inputs, helix = args.entrant.resolve(), args.inputs.resolve(), args.helix.resolve()
     if not (helix / 'docs/trials/templates/wardens/spec.md').exists():
