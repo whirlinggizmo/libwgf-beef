@@ -54,11 +54,6 @@ NAME = 'wardens'
 FREE_GB = 20  # the disk a run requires free: its builds
 BEEF = Path(os.environ.get('BEEF', Path.home() / 'projects' / 'github' / 'robknopf' / 'Beef'))
 LIBWGF_PARTS = ('bin', 'include', 'shaders', 'lib/linux-x64')
-# Claude Code's own session variables, so the entrant starts as a session of its own (libwgf's and helix's list).
-CLAUDE_VARS = ('CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_CHILD_SESSION', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_PID',
-               'CLAUDE_CODE_MESSAGING_SOCKET', 'CLAUDE_CODE_MESSAGING_TOKEN', 'CLAUDE_CODE_BRIDGE_SESSION_ID',
-               'CLAUDE_CODE_SESSION_ATTENDED', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_EFFORT')
-
 SPACE = """FileVersion = 1
 Projects = {{{NAME} = {{Path = "."}}, Wgf = {{Path = "{WGFBEEF}/binding/Wgf"}}}}
 
@@ -180,8 +175,10 @@ def environment(entrant, inputs, display):
     copied libwgf, BeefBuild on the PATH, and saves and a cache of the entrant's own."""
     env = dict(os.environ, DISPLAY=display['DISPLAY'], LIBGL_ALWAYS_SOFTWARE='1', XDG_SESSION_TYPE='x11',
                WGF_HOME=str(inputs / 'libwgf'))
-    for k in ('XAUTHORITY', 'WAYLAND_DISPLAY', 'DBUS_SESSION_BUS_ADDRESS') + CLAUDE_VARS:
-        env.pop(k, None)
+    # and every one of Claude Code's own session variables (CLAUDECODE, CLAUDE_CODE_*, ...), so the entrant
+    # starts as a session of its own, not a child of this one: libwgf's list of them missed newer ones
+    for k in [k for k in env if k in ('XAUTHORITY', 'WAYLAND_DISPLAY', 'DBUS_SESSION_BUS_ADDRESS') or k.startswith('CLAUDE')]:
+        env.pop(k)
     env['PATH'] = f'{BEEF / "IDE" / "dist"}{os.pathsep}{env.get("PATH", "")}'
     home = entrant.parent / '.home' / entrant.name
     env.update(XDG_DATA_HOME=str(home / 'data'), XDG_CACHE_HOME=str(home / 'cache'))
