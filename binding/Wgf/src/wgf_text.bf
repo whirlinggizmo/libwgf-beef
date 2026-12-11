@@ -137,6 +137,51 @@ extension Api
 	[CLink]
 	public static extern wgf_vec2_t wgf_text_get_spacing(wgf_actor_t text);
 
+	/// Sets or gets the width of the outline around the text's letters, in layer units (default: 0,
+	/// no outline).
+	///
+	/// - It is drawn outside the letters' edges, under them, in the outline's color.
+	/// - It is the letters drawn again at offsets around them, so a wide one looks less round, and
+	///   each outlined text draws about ten times the letters (twenty for a wide outline).
+	///
+	/// The setter returns false for a width below 0, or one that isn't finite.
+	[CLink]
+	public static extern bool wgf_text_set_outline_width(wgf_actor_t text, float width);
+
+	[CLink]
+	public static extern float wgf_text_get_outline_width(wgf_actor_t text);
+
+	/// Sets or gets the outline's color (default: black).
+	///
+	/// The text's color doesn't change it: to fade the text out, fade both. A see-through outline is
+	/// darker where its letters' offsets overlap. The setter returns false for a handle that isn't
+	/// text.
+	[CLink]
+	public static extern bool wgf_text_set_outline_color(wgf_actor_t text, wgf_color_t color);
+
+	[CLink]
+	public static extern wgf_color_t wgf_text_get_outline_color(wgf_actor_t text);
+
+	/// Sets or gets where the text's shadow falls from the text, in layer units: `x` to the right and
+	/// `y` down (default: 0, 0, no shadow).
+	///
+	/// It is a copy of the letters, and of their outline, drawn under them in the shadow's color, with
+	/// hard edges. The setter returns false for an offset that isn't finite.
+	[CLink]
+	public static extern bool wgf_text_set_shadow_offset(wgf_actor_t text, float x, float y);
+
+	[CLink]
+	public static extern wgf_vec2_t wgf_text_get_shadow_offset(wgf_actor_t text);
+
+	/// Sets or gets the shadow's color (default: black).
+	///
+	/// The text's color doesn't change it. The setter returns false for a handle that isn't text.
+	[CLink]
+	public static extern bool wgf_text_set_shadow_color(wgf_actor_t text, wgf_color_t color);
+
+	[CLink]
+	public static extern wgf_color_t wgf_text_get_shadow_color(wgf_actor_t text);
+
 	/// Sets or gets which way the text's block faces on a 3D layer, as a sprite's does
 	/// (wgf_sprite.h).
 	///
