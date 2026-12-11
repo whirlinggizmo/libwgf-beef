@@ -8,6 +8,9 @@ trials/wardens/run_entrant.py, which this follows), so its cost and grade read b
     python3 trials/wardens/run_entrant.py <entrant> --inputs <dir> [--helix <checkout>]
         [--model sonnet] [--hours 3] [--command CMD]
 
+A trial's runs go in ~/projects/local/trials/libwgf-beef/<date>-wardens/ (each binding's in
+~/projects/local/trials/<binding>/): its entrants beef.001, beef.002, ..., --inputs its inputs/.
+
 --inputs names what the trial's entrants share, read-only, made at the first run if it isn't
 there yet:
 - libwgf-beef/: this repository's HEAD (git archive: without its history, which the entrant
