@@ -41,7 +41,7 @@ extension Api
 	[CLink]
 	public static extern wgf_bus_t wgf_bus_create(wgf_bus_t parent);
 
-	/// Destroys `bus`. Its voices, and the buses under it, move to its parent.
+	/// Destroys `bus`, with its effects (wgf_effect.h). Its voices, and the buses under it, move to its parent.
 	///
 	/// Doesn't do anything for the three buses that always exist, or a handle that isn't a bus.
 	[CLink]

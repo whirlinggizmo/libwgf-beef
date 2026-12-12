@@ -103,6 +103,7 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 
 - [wgf_audio.h](binding/Wgf/src/wgf_audio.bf): Audio as a whole: what every voice (wgf_voice.h) is played through.
 - [wgf_bus.h](binding/Wgf/src/wgf_bus.bf): Buses: what voices (wgf_voice.h) and plays (wgf_sound_play) are heard through.
+- [wgf_effect.h](binding/Wgf/src/wgf_effect.bf): Effects: what a bus's sound goes through before it is heard (wgf_bus.h).
 - [wgf_sound.h](binding/Wgf/src/wgf_sound.bf): Sounds: audio data, loaded when created.
 - [wgf_voice.h](binding/Wgf/src/wgf_voice.bf): Voices: a voice is one playing of a sound (wgf_sound.h).
 
@@ -146,6 +147,11 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - [wgf_resource.h](binding/Wgf/src/wgf_resource.bf): Resources: the shared, reference-counted data that objects use, such as a texture, mesh, material, font, environment, or shader.
 - [wgf_text_buffer.h](binding/Wgf/src/wgf_text_buffer.bf): A text buffer: text in memory, UTF-8, which libwgf stores so it isn't passed in each time.
 - [wgf_texture.h](binding/Wgf/src/wgf_texture.bf): A texture: an image on the GPU, loaded from a file.
+
+## The network: web services, online play
+
+- [wgf_http.h](binding/Wgf/src/wgf_http.bf): HTTP requests: a leaderboard, a login, a web service.
+- [wgf_websocket.h](binding/Wgf/src/wgf_websocket.bf): WebSockets: a connection to a server that stays open, for messages each way as a game runs.
 
 ## Testing and debugging without watching
 
