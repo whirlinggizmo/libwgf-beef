@@ -37,7 +37,9 @@ session), its directory and its saves (.home/<name> beside it) writable; ~/.clau
 in. /dev's devices, the user's /run sockets and /tmp are hidden but for a private display's
 socket (helix's private_display, Xvfb drawn by Mesa on the CPU), without sound. The JSON result
 (usage, cost, turns, duration) goes to result.json, stderr to stderr.log, the start and end to
-run.log, each with quiet-turn's status (what ran beside it).
+run.log, each with quiet-turn's status (what ran beside it). An entrant stopped at its deadline
+writes no result of its own: result.json is then made from its session's transcript
+(~/.claude/projects), its assistant messages and tokens, without a cost or claude's turns.
 
 A run is a trial build of quiet-turn's (`quiet-turn build --trial`, ~/.local/bin; --who names the
 run's session, libwgf-beef by default): up to 3 trials run at once, beside builds and never during a
@@ -120,6 +122,35 @@ class Program
 def log(entrant, line):
     with open(entrant / 'run.log', 'a', encoding='utf-8') as f:
         f.write(datetime.now().astimezone().isoformat(timespec='seconds') + ' ' + line + '\n')
+
+
+def from_transcript(entrant, hours):
+    """result.json for an entrant stopped at its deadline, which wrote none: its assistant messages
+    (not claude's num_turns: beef.001 had 54 to its 64) and its tokens, summed from its session's transcript, the newest under ~/.claude/projects for its
+    directory (Claude Code names that directory for the path, each character but a letter or a
+    digit a hyphen), as libwgf's runner does (ba657276). Its cost isn't worked out: no price is kept here."""
+    import re
+    folder = Path.home() / '.claude' / 'projects' / re.sub(r'[^A-Za-z0-9]', '-', str(entrant))
+    transcripts = sorted(folder.glob('*.jsonl'), key=lambda p: p.stat().st_mtime) if folder.is_dir() else []
+    usage = {'input_tokens': 0, 'output_tokens': 0, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 0}
+    seen = set()  # a message written in several entries, a content block each, is counted once
+    if transcripts:
+        for line in transcripts[-1].read_text(encoding='utf-8', errors='replace').splitlines():
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            message = entry.get('message') if isinstance(entry, dict) else None
+            if entry.get('type') != 'assistant' or not isinstance(message, dict) or message.get('id') in seen:
+                continue
+            seen.add(message.get('id'))
+            for key in usage:
+                usage[key] += int((message.get('usage') or {}).get(key) or 0)
+    result = {'type': 'result', 'subtype': 'error_timeout', 'is_error': True, 'duration_ms': int(hours * 3600 * 1000),
+              'num_turns': None, 'assistant_messages': len(seen), 'usage': usage, 'total_cost_usd': None,
+              'transcript': str(transcripts[-1]) if transcripts else None,
+              'note': 'stopped at its deadline: made by run_entrant.py from the transcript'}
+    (entrant / 'result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
 
 
 def log_queue(entrant):
@@ -267,6 +298,8 @@ def main():
                                           timeout=args.hours * 3600).returncode
                 except subprocess.TimeoutExpired:
                     code = 'timeout'
+            if code == 'timeout':  # result.json closed, empty: made from the transcript
+                from_transcript(entrant, args.hours)
             log(entrant, f'end exit {code}')
             log_queue(entrant)
     return 0
