@@ -302,8 +302,11 @@ def main():
             log(entrant, 'start')
             log_queue(entrant)
             brief = (entrant / 'brief.md').read_text(encoding='utf-8')
+            # --tools limits the session to these (Rob's, 2026-12-11, after beef.002 used Monitor);
+            # --allowedTools alone only pre-approved them
+            tools = 'Bash,Read,Write,Edit,Glob,Grep'
             command = ['claude', '-p', brief, '--model', args.model, '--output-format', 'json',
-                       '--allowedTools', 'Bash,Read,Write,Edit,Glob,Grep']
+                       '--tools', tools, '--allowedTools', tools]
             with open(entrant / 'result.json', 'w') as out, open(entrant / 'stderr.log', 'w') as err:
                 try:
                     code = subprocess.run(wrap + command, env=env, stdout=out, stderr=err, pass_fds=fds,
