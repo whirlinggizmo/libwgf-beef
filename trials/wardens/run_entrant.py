@@ -37,12 +37,15 @@ session), its directory and its saves (.home/<name> beside it) writable; ~/.clau
 in. /dev's devices, the user's /run sockets and /tmp are hidden but for a private display's
 socket (helix's private_display, Xvfb drawn by Mesa on the CPU), without sound. The JSON result
 (usage, cost, turns, duration) goes to result.json, stderr to stderr.log, the start and end to
-run.log.
+run.log, each with quiet-turn's status (what ran beside it).
 
-A run waits for this machine's quiet turn, one queue shared with the other sessions (`quiet-turn
-run`, ~/.local/bin; --who names the run's session, libwgf-beef by default), and holds it to its
-end (--expect: --hours, and 15 minutes to set up and finish), as libwgf's runner does (c5cb6e4b); where quiet-turn isn't installed, or the caller holds the
-machine's turn already (QUIET_TURN_HELD), it runs at once.
+A run is a trial build of quiet-turn's (`quiet-turn build --trial`, ~/.local/bin; --who names the
+run's session, libwgf-beef by default): up to 3 trials run at once, beside builds and never during a
+machine turn (Rob, 2026-12-11; libwgf's runner queued each trial for the whole machine, c5cb6e4b).
+--expect is 45 minutes, a run having taken about 20. Its wall-clock time is therefore not
+comparable with a run that had the machine to itself: note how many trials ran beside it. Where
+quiet-turn isn't installed, or the caller holds the machine's turn already (QUIET_TURN_HELD), it
+runs at once.
 
 --command runs a shell command in the entrant's environment in place of claude, to check the
 harness, without waiting for a turn. Linux only (bubblewrap, Xvfb). Python, standard library only.
@@ -117,6 +120,14 @@ class Program
 def log(entrant, line):
     with open(entrant / 'run.log', 'a', encoding='utf-8') as f:
         f.write(datetime.now().astimezone().isoformat(timespec='seconds') + ' ' + line + '\n')
+
+
+def log_queue(entrant):
+    """quiet-turn's status into run.log, so the results can say what ran beside the entrant."""
+    queue = shutil.which('quiet-turn')
+    if queue:
+        status = subprocess.run([queue, 'status'], capture_output=True, text=True).stdout
+        log(entrant, 'quiet-turn status:\n' + ''.join('    ' + l + '\n' for l in status.splitlines()).rstrip('\n'))
 
 
 def git(repo, *args):
@@ -209,8 +220,10 @@ def main():
     parser.add_argument('--who', default='libwgf-beef', help="the session the run is quiet-turn's (libwgf-beef's by default)")
     args = parser.parse_args()
     queue = shutil.which('quiet-turn')
-    if queue and not args.command and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(','):
-        os.execv(queue, [queue, 'run', '--who', args.who, '--expect', str(round(args.hours * 60 + 15)), '--note', f'Wardens entrant {args.entrant.name}', '--',
+    if (queue and not args.command and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(',')
+            and not os.environ.get('WARDENS_QUEUED')):
+        os.environ['WARDENS_QUEUED'] = '1'   # the runner quiet-turn starts doesn't queue again
+        os.execv(queue, [queue, 'build', '--trial', '--who', args.who, '--expect', '45', '--note', f'Wardens entrant {args.entrant.name}', '--',
                          sys.executable, os.path.abspath(sys.argv[0]), *sys.argv[1:]])
     entrant, inputs, helix = args.entrant.resolve(), args.inputs.resolve(), args.helix.resolve()
     if not (helix / 'docs/trials/templates/wardens/spec.md').exists():
@@ -244,6 +257,7 @@ def main():
             if args.command:
                 return subprocess.run(wrap + ['bash', '-c', args.command], env=env, pass_fds=fds).returncode
             log(entrant, 'start')
+            log_queue(entrant)
             brief = (entrant / 'brief.md').read_text(encoding='utf-8')
             command = ['claude', '-p', brief, '--model', args.model, '--output-format', 'json',
                        '--allowedTools', 'Bash,Read,Write,Edit,Glob,Grep']
@@ -254,6 +268,7 @@ def main():
                 except subprocess.TimeoutExpired:
                     code = 'timeout'
             log(entrant, f'end exit {code}')
+            log_queue(entrant)
     return 0
 
 
