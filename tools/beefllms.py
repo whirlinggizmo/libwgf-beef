@@ -79,7 +79,8 @@ libwgf's: copy it (`scope String(text)`) to keep it past the next call.
 - **Arrays** cross as a pointer and a count, a fixed-size array as `&array`: \
 `int32[256] events = ?; int32 n = wgf_world_pop_events(&events, 256);`. The math values \
 (`wgf_vec2_t`, `wgf_vec3_t`, `wgf_quat_t`, ...) are structs, returned by value \
-(`wgf_vec3_t at = wgf_camera3d_world_to_screen(camera, x, y, z);`).
+(`wgf_vec3_t at = wgf_camera3d_world_to_screen(camera, x, y, z);`) and made from their fields \
+in order (`wgf_vec4_t rect = .(x, y, w, h);`, the same as `wgf_vec4_make`).
 - **Callbacks** are `function void(void* user)`: pass a static method, `=> OnFrame`.
 - **Behaviors** (`wgf_behavior.h`) are named and given parameters by libwgf, but run by the game: \
 the binding doesn't have a runtime that calls them. Each tick, take the world's events \

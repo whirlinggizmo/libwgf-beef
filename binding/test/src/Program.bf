@@ -35,6 +35,12 @@ class Program
 		wgf_vec3_t cross = wgf_vec3_cross(wgf_vec3_make(1, 0, 0), wgf_vec3_make(0, 1, 0));
 		Check(Near(cross.x, 0) && Near(cross.y, 0) && Near(cross.z, 1), "wgf_vec3_cross");
 		Check(Near(wgf_vec4_dot(wgf_vec4_make(1, 2, 3, 4), wgf_vec4_make(5, 6, 7, 8)), 70.0f), "wgf_vec4_dot");
+		wgf_vec4_t rect = .(1, 2, 3, 4);
+		wgf_vec4_t made = wgf_vec4_make(1, 2, 3, 4);
+		Check(rect.x == made.x && rect.y == made.y && rect.z == made.z && rect.w == made.w, "wgf_vec4_t .(x, y, z, w)");
+		wgf_vec2_t zero = .();
+		wgf_quat_t q = .(0, 0, 0, 1);
+		Check(zero.x == 0 && zero.y == 0 && q.w == 1 && wgf_vec3_add(.(1, 2, 3), .(1, 1, 1)).z == 4, "wgf_vec2_t .(), wgf_quat_t and wgf_vec3_t .(...)");
 
 		// a 64-byte struct both ways
 		wgf_mat4_t m = wgf_mat4_from_trs(wgf_vec3_make(1, 2, 3), wgf_quat_identity(), wgf_vec3_make(1, 1, 1));

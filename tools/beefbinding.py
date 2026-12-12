@@ -5,7 +5,8 @@ Beef doesn't read C headers, so the binding declares everything itself (README.m
 types cross", describes each):
   - each kind of handle, wgf_handle_t and wgf_color_t as a typealias of uint32 (0 is none);
   - each struct (the math values) as a [CRepr] struct with the header's fields, so it is
-    laid out as C lays it out;
+    laid out as C lays it out, and, where its fields are single values, a constructor taking
+    them in order beside the zeroed one: `wgf_vec3_t at = .(x, y, z);` as well as `.()`;
   - each enum as a Beef enum over int32, its values also constants in Wgf.Api under their C
     names, so `using static Wgf.Api;` lets an application write WGF_KEY_SPACE as C does; a
     flags enum's ("flags": true, wgf_*_flag_t) constants are uint32, combined with | and passed
@@ -145,6 +146,10 @@ def write_beef(api, mark):
                 if field['count'] > 0:
                     t = f'{t}[{field["count"]}]'
                 out.append(f'\tpublic {t} {field["name"]};\n')
+            if all(field['count'] == 0 for field in struct['fields']):  # .(x, y, z) as well as .()
+                params = ', '.join(f'{beef_type(f["type"], api, name)} {param_name(f["name"])}' for f in struct['fields'])
+                sets = ' '.join(f'this.{f["name"]} = {param_name(f["name"])};' for f in struct['fields'])
+                out.append(f'\n\tpublic this() {{ this = default; }}\n\tpublic this({params}) {{ {sets} }}\n')
             out.append('}\n')
 
         enums = [(name, e) for name, e in api.enums.items() if e.header == header]

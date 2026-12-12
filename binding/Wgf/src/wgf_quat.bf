@@ -18,6 +18,9 @@ public struct wgf_quat_t
 	public float y;
 	public float z;
 	public float w;
+
+	public this() { this = default; }
+	public this(float x, float y, float z, float w) { this.x = x; this.y = y; this.z = z; this.w = w; }
 }
 
 extension Api

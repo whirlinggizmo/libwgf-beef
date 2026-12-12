@@ -36,7 +36,9 @@ libwgf-zenc.
   (`wgf_window_flag_t`, `wgf_asset_ensure_flag_t`) are `uint32` constants, combined with `|` and
   passed as the number the call takes: `wgf_window_set_flags(WGF_WINDOW_FLAG_MSAA | WGF_WINDOW_FLAG_VSYNC_OFF)`.
 - **The math values** (`wgf_vec2_t`, `wgf_vec3_t`, `wgf_vec4_t`, `wgf_quat_t`, `wgf_mat4_t`):
-  `[CRepr]` structs with the header's fields, passed and returned by value as C does.
+  `[CRepr]` structs with the header's fields, passed and returned by value as C does. Each but
+  `wgf_mat4_t` also has a constructor taking its fields in order: `wgf_vec3_t at = .(x, y, z);`
+  (`.()` is zeroed), the same as `wgf_vec3_make(x, y, z)`.
 - **Strings:** `char8*`; a Beef `String` converts implicitly. A string a call returns is libwgf's:
   copy it to keep it past the next call.
 - **Pointers** (arrays, out-parameters): Beef pointers, `&array` for a fixed-size array.

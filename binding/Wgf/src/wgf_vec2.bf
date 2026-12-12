@@ -16,6 +16,9 @@ public struct wgf_vec2_t
 {
 	public float x;
 	public float y;
+
+	public this() { this = default; }
+	public this(float x, float y) { this.x = x; this.y = y; }
 }
 
 extension Api
