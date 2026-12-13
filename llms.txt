@@ -152,6 +152,7 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 
 - [wgf_http.h](binding/Wgf/src/wgf_http.bf): HTTP requests: a leaderboard, a login, a web service.
 - [wgf_websocket.h](binding/Wgf/src/wgf_websocket.bf): WebSockets: a connection to a server that stays open, for messages each way as a game runs.
+- [wgf_webtransport.h](binding/Wgf/src/wgf_webtransport.bf): WebTransport: a session with a server over HTTP/3, for a fast game's traffic.
 
 ## Testing and debugging without watching
 
