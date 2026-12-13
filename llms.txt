@@ -148,9 +148,10 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - [wgf_text_buffer.h](binding/Wgf/src/wgf_text_buffer.bf): A text buffer: text in memory, UTF-8, which libwgf stores so it isn't passed in each time.
 - [wgf_texture.h](binding/Wgf/src/wgf_texture.bf): A texture: an image on the GPU, loaded from a file.
 
-## The network: web services, online play
+## The network: web services, online play, a server
 
 - [wgf_http.h](binding/Wgf/src/wgf_http.bf): HTTP requests: a leaderboard, a login, a web service.
+- [wgf_net.h](binding/Wgf/src/wgf_net.bf): A network listener: the server's side of the transport.
 - [wgf_websocket.h](binding/Wgf/src/wgf_websocket.bf): WebSockets: a connection to a server that stays open, for messages each way as a game runs.
 - [wgf_webtransport.h](binding/Wgf/src/wgf_webtransport.bf): WebTransport: a session with a server over HTTP/3, for a fast game's traffic.
 
