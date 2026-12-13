@@ -1,8 +1,9 @@
 // The network check, run against libwgf's test server (wgf-echo) by tools/net_test.py, which
 // starts it and runs the Headless build with `--echo PORT HASH`: a WebSocket and a WebTransport
 // session to it, each echoed, then ended by its "close" (WebSocket 4000 "bye", WebTransport 7
-// "bye"). The frames are stepped here (wgf_app_start, a headless build's), as a status changes and
-// traffic arrives at a frame's start.
+// "bye"), the WebTransport session's round trip read on the way (wgf_webtransport_get_stat). The
+// frames are stepped here (wgf_app_start, a headless build's), as a status changes and traffic
+// arrives at a frame's start.
 
 using System;
 using Wgf;
@@ -20,6 +21,7 @@ static class Net
 	static bool sWsSent, sWsEcho, sWsClosing;
 	static bool sWtSent, sWtDatagram, sWtMessage;
 	static int32 sWsCode, sWtCode;
+	static double sWtRtt = WGF_NET_STAT_NONE;
 	static String sWsReason = new .() ~ delete _;
 	static String sWtReason = new .() ~ delete _;
 	static int sFrame;
@@ -69,6 +71,9 @@ static class Net
 			while (wgf_webtransport_pop_message(sWt))
 				if (Is(wgf_webtransport_get_data(sWt), wgf_webtransport_get_data_size(sWt), "hello"))
 					sWtMessage = true;
+			// its round trip, once both have come back (wgf_net.h's statistics)
+			if (sWtDatagram && sWtMessage && sWtRtt == WGF_NET_STAT_NONE)
+				sWtRtt = wgf_webtransport_get_stat(sWt, WGF_NET_STAT_RTT);
 			if (sWtDatagram && sWtMessage && (sFrame % 30) == 1)
 				Send(sWt, "close", true);
 		}
@@ -106,6 +111,7 @@ static class Net
 		check(sWsCode == 4000 && sWsReason == "bye", scope $"wgf_websocket: closed 4000 \"bye\" (got {sWsCode} \"{sWsReason}\")");
 		check(sWtMessage, "wgf_webtransport: message echoed");
 		check(sWtDatagram, "wgf_webtransport: datagram echoed");
+		check(sWtRtt >= 0, scope $"wgf_webtransport_get_stat: a round trip (got {sWtRtt})");
 		check(sWtCode == 7 && sWtReason == "bye", scope $"wgf_webtransport: closed 7 \"bye\" (got {sWtCode} \"{sWtReason}\")");
 		wgf_websocket_destroy(sWs);
 		wgf_webtransport_destroy(sWt);

@@ -76,11 +76,13 @@ extension Api
 	public static extern wgf_webtransport_status_t wgf_webtransport_get_status(wgf_webtransport_t session);
 
 	/// Returns why a CLOSED session closed: the code the other end closed it with (0 unless it gave
-	/// one). -1 is a session that couldn't be made, or was lost. Returns 0 until it is CLOSED.
+	/// one); WGF_NET_CLOSE_LOST (wgf_net.h) for a session that couldn't be made, or was lost. Returns 0
+	/// until it is CLOSED.
 	[CLink]
 	public static extern int32 wgf_webtransport_get_close_code(wgf_webtransport_t session);
 
-	/// Returns the reason with that code: the other end's, or the system's for -1. It may be "".
+	/// Returns the reason with that code: the other end's, or the system's for a session lost. It may
+	/// be "".
 	[CLink]
 	public static extern char8* wgf_webtransport_get_close_reason(wgf_webtransport_t session);
 
@@ -95,6 +97,14 @@ extension Api
 	/// (usually about 1,200). Returns 0 until it is OPEN.
 	[CLink]
 	public static extern int32 wgf_webtransport_get_max_datagram_size(wgf_webtransport_t session);
+
+	/// Returns a statistic of an OPEN session's, as a network listener's sessions have them (wgf_net.h's
+	/// wgf_net_stat_t): its round trip, its least and its variance (milliseconds), packets sent and lost,
+	/// bytes sent and received. Natively they are MsQuic's, read as asked; on the web the browser's
+	/// (WebTransport's getStats), read every half second, which a browser may not have every one of.
+	/// Returns WGF_NET_STAT_NONE for one it doesn't have (yet), and for a session that isn't OPEN.
+	[CLink]
+	public static extern double wgf_webtransport_get_stat(wgf_webtransport_t session, wgf_net_stat_t stat);
 
 	/// Sends a message: reliable, and in order with the others. It is copied before the call returns.
 	///
