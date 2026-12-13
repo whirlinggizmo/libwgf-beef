@@ -126,7 +126,15 @@ by any static server. The copies are in `build/`, which git ignores.
 
 To ship your own Beef application the same way, copy an example's `PostBuildCmds`.
 
-`binding/test` builds the same way and prints PASS.
+`binding/test` builds the same way and prints PASS. Its network check runs against libwgf's test
+server, `$WGF_HOME/bin/linux-x64/wgf-echo`. `tools/net_test.py` starts the server with its test
+certificate and runs the test's Headless build against it. The test opens a WebSocket and a
+WebTransport session, checks that what it sends comes back, and checks each one's close code.
+The Headless build ships MsQuic beside the test, as above:
+
+```sh
+python3 tools/net_test.py --build   # PASS
+```
 
 ## Status
 

@@ -4,3 +4,9 @@ Dependencies = {corlib = "*", Wgf = "*"}
 [Project]
 Name = "WgfTest"
 StartupObject = "WgfTest.Program"
+
+# The Headless build is the one tools/net_test.py runs against libwgf's test server; it ships what
+# libwgf's rule says an application ships (its docs/BINDINGS.md, "Shipping an application") by
+# libwgf's cmake/wgf_ship.cmake, MsQuic among it, as its WebTransport session needs it beside it.
+[Configs.Headless.Linux64]
+PostBuildCmds = ["cmake \"-DWGF_SHIP_APP=$(TargetPath)\" \"-DWGF_SHIP_LIB=$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/debug-headless\" -P \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/cmake/wgf_ship.cmake\""]

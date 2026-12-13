@@ -54,6 +54,10 @@ class Program
 		Check(WGF_COLLIDER_POLYGON_MAX == 16, "WGF_COLLIDER_POLYGON_MAX");
 		Check(WGF_COLOR_WHITE == wgf_color_make(255, 255, 255, 255), "WGF_COLOR_WHITE");
 
+		// the network, against libwgf's test server: tools/net_test.py runs the Headless build so
+		if (args.Count == 3 && args[0] == "--echo")
+			Net.Run(args[1], args[2], => Check);
+
 		Console.WriteLine((sFailed == 0) ? "PASS" : scope $"{sFailed} failed");
 		return (sFailed == 0) ? 0 : 1;
 	}
