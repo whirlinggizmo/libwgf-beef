@@ -71,6 +71,7 @@ extension Api
 	[CLink]
 	public static extern bool wgf_webtransport_destroy(wgf_webtransport_t session);
 
+	/// Returns the session's status as of this frame's start: NONE for a handle that isn't one.
 	[CLink]
 	public static extern wgf_webtransport_status_t wgf_webtransport_get_status(wgf_webtransport_t session);
 

@@ -54,6 +54,7 @@ extension Api
 	[CLink]
 	public static extern bool wgf_websocket_destroy(wgf_websocket_t websocket);
 
+	/// Returns the WebSocket's status as of this frame's start: NONE for a handle that isn't one.
 	[CLink]
 	public static extern wgf_websocket_status_t wgf_websocket_get_status(wgf_websocket_t websocket);
 

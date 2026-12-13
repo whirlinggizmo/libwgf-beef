@@ -106,23 +106,25 @@ python3 ../../tools/android.py run build/Debug_aarch64-none-linux-android26/Aste
 On a device with touch, Asteroids shows its own controls: a stick on the left half that turns
 the ship, and thrust and fire buttons at the bottom right.
 
-Each build copies `assets/` beside the application, as libwgf reads them from there, and libwgf's
-`THIRD_PARTY_NOTICES.md` as `libwgf-THIRD_PARTY_NOTICES.md`; a web build also copies
-`web/index.html` (libwgf's page for this application). So
-`build/Release_wasm32/Asteroids/` is the site, served as it is by any static server. The copies
-are in `build/`, which git ignores.
+Each build copies `assets/` beside the application, as libwgf reads them from there. It also
+ships what libwgf's rule says an application ships (libwgf's `docs/BINDINGS.md`, "Shipping an
+application"):
 
-An application that makes a WebTransport session (`wgf_webtransport.h`) needs MsQuic. Natively,
-libwgf looks for `libmsquic.so` beside the executable first, so a desktop build ships libwgf's
-staged copy there. Add it to the application's build as a last step:
+- **libwgf's notices**, `THIRD_PARTY_NOTICES.md`, go beside every application as
+  `libwgf-THIRD_PARTY_NOTICES.md`.
+- **MsQuic** goes with an application that makes a WebTransport session (`wgf_webtransport.h`).
+  - A desktop build's last step runs libwgf's `$WGF_HOME/cmake/wgf_ship.cmake` on the
+    executable. It places the notices, and copies the variant's `libmsquic.so` beside the
+    executable when the executable names it. libwgf looks there first. The step removes a copy
+    the executable no longer needs.
+  - On Android, `tools/android.py run` packs MsQuic into the APK.
+  - No example here makes a session.
 
-```sh
-cmake -DWGF_MSQUIC_APP=<executable> -DWGF_MSQUIC_LIBRARY=$WGF_HOME/lib/linux-x64/<variant>/libmsquic.so \
-    -P $WGF_HOME/cmake/wgf_msquic.cmake
-```
+So the desktop configurations need CMake. A web build also copies `web/index.html` (libwgf's
+page for this application), so `build/Release_wasm32/Asteroids/` is the site, served as it is
+by any static server. The copies are in `build/`, which git ignores.
 
-The step copies it only when the executable makes a session. On Android, `tools/android.py run`
-packs it into the APK by itself. No example here makes a session.
+To ship your own Beef application the same way, copy an example's `PostBuildCmds`.
 
 `binding/test` builds the same way and prints PASS.
 

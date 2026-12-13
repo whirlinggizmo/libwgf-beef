@@ -5,18 +5,19 @@ Dependencies = {corlib = "*", Wgf = "*"}
 Name = "EcsScenes"
 StartupObject = "EcsScenes.Program"
 
-# It doesn't load any files. Each build puts libwgf's THIRD_PARTY_NOTICES.md, which ships with an
-# application built with libwgf, as libwgf-THIRD_PARTY_NOTICES.md. A web build also puts
+# It doesn't load any files. Each build puts what libwgf's rule says an application ships (its docs/BINDINGS.md, "Shipping an
+# application"): on the desktop by libwgf's cmake/wgf_ship.cmake (the notices as
+# libwgf-THIRD_PARTY_NOTICES.md, and MsQuic where the executable names it), elsewhere the notices. A web build also puts
 # web/index.html (libwgf's web/page.html, for this application) beside it, so its folder is the site.
 
 [Configs.Debug.Linux64]
-PostBuildCmds = ["CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
+PostBuildCmds = ["cmake \"-DWGF_SHIP_APP=$(TargetPath)\" \"-DWGF_SHIP_LIB=$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/debug\" -P \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/cmake/wgf_ship.cmake\""]
 
 [Configs.Release.Linux64]
-PostBuildCmds = ["CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
+PostBuildCmds = ["cmake \"-DWGF_SHIP_APP=$(TargetPath)\" \"-DWGF_SHIP_LIB=$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/release\" -P \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/cmake/wgf_ship.cmake\""]
 
 [Configs.Headless.Linux64]
-PostBuildCmds = ["CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
+PostBuildCmds = ["cmake \"-DWGF_SHIP_APP=$(TargetPath)\" \"-DWGF_SHIP_LIB=$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/debug-headless\" -P \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/cmake/wgf_ship.cmake\""]
 
 [Configs.Debug.wasm32]
 # the application as .js and .wasm only: a .html target would also have emcc write its own page
