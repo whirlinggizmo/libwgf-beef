@@ -112,6 +112,18 @@ Each build copies `assets/` beside the application, as libwgf reads them from th
 `build/Release_wasm32/Asteroids/` is the site, served as it is by any static server. The copies
 are in `build/`, which git ignores.
 
+An application that makes a WebTransport session (`wgf_webtransport.h`) needs MsQuic. Natively,
+libwgf looks for `libmsquic.so` beside the executable first, so a desktop build ships libwgf's
+staged copy there. Add it to the application's build as a last step:
+
+```sh
+cmake -DWGF_MSQUIC_APP=<executable> -DWGF_MSQUIC_LIBRARY=$WGF_HOME/lib/linux-x64/<variant>/libmsquic.so \
+    -P $WGF_HOME/cmake/wgf_msquic.cmake
+```
+
+The step copies it only when the executable makes a session. On Android, `tools/android.py run`
+packs it into the APK by itself. No example here makes a session.
+
 `binding/test` builds the same way and prints PASS.
 
 ## Status
