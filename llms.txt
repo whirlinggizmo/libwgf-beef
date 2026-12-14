@@ -54,6 +54,7 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 ## Draw in 2D: sprites, shapes, text, tile maps, particles
 
 - [wgf_camera2d.h](binding/Wgf/src/wgf_camera2d.bf): A 2D camera: an actor whose position is the point a 2D layer shows at the frame's center.
+- [wgf_clip2d.h](binding/Wgf/src/wgf_clip2d.bf): A 2D clip: an actor on a 2D layer that clips everything under it to a rectangle, such as a panel's inside or a scrolling list (move a child under it to scroll).
 - [wgf_color.h](binding/Wgf/src/wgf_color.bf): A color: 8-bit RGBA packed as 0xRRGGBBAA.
 - [wgf_draw.h](binding/Wgf/src/wgf_draw.bf): Immediate mode 2D drawing: each call draws once, in the frame it is made in, and doesn't retain anything.
 - [wgf_emitter2d.h](binding/Wgf/src/wgf_emitter2d.bf): A 2D particle emitter: an actor that owns many particles, on a 2D layer.
