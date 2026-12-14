@@ -26,6 +26,8 @@ libwgf-zenc.
   - `ecs-scene-from-file/`, `ecs-scenes/`, `gfx-model/`, `ui-pinned/`, `ui-widgets/`: libwgf's C
     examples of the same names, ported line for line, the ones llms.txt's worked lines name. Each
     draws what libwgf's does, compared screenshot to screenshot.
+  - `gfx-scroll/`: libwgf's C example of that name, ported the same way: clips
+    (`wgf_clip2d`) and a border (`wgf_draw_border`) on a 2D layer.
 
 ## How the types cross
 
