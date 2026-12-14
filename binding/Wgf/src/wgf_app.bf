@@ -116,6 +116,7 @@ extension Api
 	/// - bitmap_fonts: a font from a .fnt or an image of glyphs (wgf_font_create). Without it such a
 	///   font FAILED.
 	/// - characters: a body of type WGF_BODY3D_TYPE_CHARACTER (wgf_body3d.h), about 42 KB.
+	/// - clips: 2D clips (wgf_clip2d.h), and a scene file's `clip2d` lines.
 	/// - emitters: particles (wgf_emitter2d.h, wgf_emitter3d.h), and a scene file's emitter lines.
 	/// - environments: wgf_environment_create, and a scene file's `environment=` and `background=`.
 	/// - gltf: a mesh from a glTF file (wgf_mesh_create), and a scene file's `model path=`.
@@ -157,6 +158,12 @@ extension Api
 
 	[CLink]
 	public static extern bool wgf_app_is_characters_enabled();
+
+	[CLink]
+	public static extern bool wgf_app_enable_clips();
+
+	[CLink]
+	public static extern bool wgf_app_is_clips_enabled();
 
 	[CLink]
 	public static extern bool wgf_app_enable_emitters();

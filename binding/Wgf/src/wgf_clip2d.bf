@@ -24,7 +24,8 @@ extension Api
 {
 	/// Creates a clip of no size: everything under it is clipped away until it has one.
 	///
-	/// Returns 0 if there isn't room for another actor.
+	/// Returns 0 if clips aren't enabled (wgf_app_enable_clips), or if there isn't room for another
+	/// actor.
 	[CLink]
 	public static extern wgf_actor_t wgf_clip2d_create();
 

@@ -35,6 +35,7 @@ class Program
 	static void Init(void* user)
 	{
 		wgf_render_set_clear_color(wgf_color_make(14, 16, 26, 255));
+		wgf_app_enable_clips();
 		sLayer = wgf_layer2d_create();
 
 		// the panel: its clip, and the list under it
