@@ -35,11 +35,11 @@
 // - Native systems alone (Linux, Windows): on the web and Android, create returns 0, logged with
 //   why. Every call is made from one thread.
 //
-// It is in libwgf, and in a library of its own, for a server that doesn't run libwgf's frame (beside
-// libwgf.a in the staged tree): shared, libwgf-net-listener.so or wgf-net-listener.dll, which another
-// language loads through its FFI; and static, libwgf-net-listener.a (wgf-net-listener-static.lib with
-// MSVC), which a C server links. The listener needs nothing more; net's clients there
-// (wgf_websocket, wgf_webtransport) advance in libwgf's frame alone, so a server uses the listener.
+// The network layer is in libwgf, and in a library of its own, for a program that doesn't run
+// libwgf's frame, a server's or a client's (beside libwgf.a in the staged tree): shared, libwgf-net.so
+// or wgf-net.dll, which another language loads through its FFI; and static, libwgf-net.a
+// (wgf-net-static.lib with MSVC), which a C program links. It has the listener, and net's clients
+// (wgf_http, wgf_websocket, wgf_webtransport), which wgf_net_update advances there.
 
 using System;
 
@@ -103,6 +103,16 @@ extension Api
 	public const int32 WGF_NET_PORT_ANY = 0;
 	public const int32 WGF_NET_CLOSE_LOST = -1;
 	public const double WGF_NET_STAT_NONE = -1.0;
+
+	/// Advances net's clients (wgf_http's tasks, wgf_websocket's sockets, wgf_webtransport's sessions)
+	/// as libwgf's frame does at its start, in a program that doesn't run the frame: one through the
+	/// network library's FFI, or a C program on libwgf-net.a. Called each tick, from the thread that
+	/// makes the clients' calls; what has happened on them since is read after it. A listener is
+	/// advanced by its own update.
+	///
+	/// Returns false, advancing nothing, in a program running libwgf's app, whose frame advances them.
+	[CLink]
+	public static extern bool wgf_net_update();
 
 	/// Creates a WebSocket listener on a TCP port, on every address (WGF_NET_PORT_ANY for a free one).
 	/// The certificate and its key are PEM files (the key unencrypted), for wss://; NULL for both serves

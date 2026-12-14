@@ -97,6 +97,7 @@ static class Net
 			check(false, "wgf_app_start (a headless build's)");
 			return;
 		}
+		check(!wgf_net_update(), "wgf_net_update: false while libwgf's app runs");
 		let start = DateTime.Now;
 		while (!Closed(sWs, sWt) && (DateTime.Now - start).TotalSeconds < 30 && wgf_app_step())
 		{
