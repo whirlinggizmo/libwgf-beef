@@ -110,8 +110,10 @@ Each build copies `assets/` beside the application, as libwgf reads them from th
 ships what libwgf's rule says an application ships (libwgf's `docs/BINDINGS.md`, "Shipping an
 application"):
 
-- **libwgf's notices**, `THIRD_PARTY_NOTICES.md`, go beside every application as
-  `libwgf-THIRD_PARTY_NOTICES.md`.
+- **libwgf's notices**, `THIRD_PARTY_NOTICES.md`, go with every application as
+  `libwgf-THIRD_PARTY_NOTICES.md`: beside a desktop executable (by `wgf_ship.cmake`, below) or
+  a web build's page, and in an APK's `assets/`, where `tools/android.py run` has libwgf's
+  `tools/pack_apk.py` put them.
 - **MsQuic** goes with an application that makes a WebTransport session (`wgf_webtransport.h`).
   - A desktop build's last step runs libwgf's `$WGF_HOME/cmake/wgf_ship.cmake` on the
     executable. It places the notices, and copies the variant's `libmsquic.so` beside the
@@ -146,5 +148,5 @@ browser. It doesn't have a Windows or macOS configuration yet, hot reload, or a 
 ## License
 
 [zlib](LICENSE), as libwgf is. An application built with libwgf also ships libwgf's
-`THIRD_PARTY_NOTICES.md`; each Asteroids build copies it beside the application as
-`libwgf-THIRD_PARTY_NOTICES.md`.
+`THIRD_PARTY_NOTICES.md`; each example's build ships it as `libwgf-THIRD_PARTY_NOTICES.md`
+(Building, above).
