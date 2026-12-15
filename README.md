@@ -28,6 +28,8 @@ libwgf-zenc.
     draws what libwgf's does, compared screenshot to screenshot.
   - `gfx-scroll/`: libwgf's C example of that name, ported the same way: clips
     (`wgf_clip2d`) and a border (`wgf_draw_border`) on a 2D layer.
+  - `gfx-layers/`: libwgf's C example of that name, ported the same way: a weapon's 3D layer
+    drawn over the world's, its depth cleared first (`wgf_layer3d_set_depth_cleared`).
 
 ## How the types cross
 
