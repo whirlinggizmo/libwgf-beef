@@ -30,6 +30,8 @@ libwgf-zenc.
     (`wgf_clip2d`) and a border (`wgf_draw_border`) on a 2D layer.
   - `gfx-layers/`: libwgf's C example of that name, ported the same way: a weapon's 3D layer
     drawn over the world's, its depth cleared first (`wgf_layer3d_set_depth_cleared`).
+  - `gfx-placeholder/`: libwgf's C example of that name, ported the same way: two textures whose
+    files aren't there, drawn as the game's own placeholder (`wgf_render_set_placeholder`).
 
 ## How the types cross
 
