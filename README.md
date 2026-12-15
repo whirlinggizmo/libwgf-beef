@@ -32,6 +32,8 @@ libwgf-zenc.
     drawn over the world's, its depth cleared first (`wgf_layer3d_set_depth_cleared`).
   - `gfx-placeholder/`: libwgf's C example of that name, ported the same way: two textures whose
     files aren't there, drawn as the game's own placeholder (`wgf_render_set_placeholder`).
+  - `gfx-blend-space/`: libwgf's C example of that name, ported the same way: a character's runs
+    blended by its way and speed (`wgf_blend_space`), with animation events at its footfalls and strike.
 
 ## How the types cross
 
