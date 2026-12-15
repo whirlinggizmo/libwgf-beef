@@ -85,6 +85,17 @@ cd build/Headless_Linux64/Asteroids
 LIBWGF_AUTOPILOT=../../../autopilot/playthrough.autopilot ./Asteroids   # wgf_autopilot: PASS
 ```
 
+To watch a run, values over frames (libwgf's `docs/BINDINGS.md`), libwgf's `tools/watch_run.py`
+writes an autopilot that dumps each frame watched, and reads back what the run logged:
+
+```sh
+W=$WGF_HOME/tools/watch_run.py
+python3 $W autopilot --base ../../../autopilot/playthrough.autopilot --from 300 --frames 60 > watch.autopilot
+LIBWGF_AUTOPILOT=watch.autopilot ./Asteroids > watch.log 2>&1
+python3 $W summary watch.log @Ship transform.rotation.z probe.asteroids.score
+python3 $W inspect watch.log '*' --frame 300
+```
+
 ### Android
 
 On Android (64-bit ARM, Android 8.0 or later), BeefBuild writes the application as a static
