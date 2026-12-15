@@ -34,6 +34,8 @@ libwgf-zenc.
     files aren't there, drawn as the game's own placeholder (`wgf_render_set_placeholder`).
   - `gfx-blend-space/`: libwgf's C example of that name, ported the same way: a character's runs
     blended by its way and speed (`wgf_blend_space`), with animation events at its footfalls and strike.
+  - `ecs-arcade3d-level/`: libwgf's C example of that name, ported the same way: a capsule arcade
+    body (`wgf_arcade3d_set_capsule`) walking a level whose collider is its triangles (`wgf_collider_set_mesh`).
 
 ## How the types cross
 
