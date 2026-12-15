@@ -282,4 +282,26 @@ extension Api
 
 	[CLink]
 	public static extern wgf_vec3_t wgf_mesh_get_bounds_max(wgf_mesh_t mesh);
+
+	/// Sets or gets an event at a time in one of a file's animations: a footstep, the moment an attack
+	/// hits. The game numbers its events.
+	///
+	/// - `animation` is the clip's number in the file (wgf_model_find_animation), and `time` is in
+	///   seconds from its start.
+	/// - `event` (above 0) is passed each time a model playing the clip passes `time`
+	///   (wgf_model_pop_animation_events). An `event` of 0 removes the event at `time`.
+	/// - The events are the file's, so each model playing its clips, or obtaining them from it
+	///   (wgf_model_set_animations), passes them.
+	/// - They are stored by the clip's name, so a file loaded again (wgf_asset_reload) keeps them on the
+	///   clip of that name.
+	///
+	/// get returns the event at exactly `time`, or 0.
+	///
+	/// set returns false if `mesh` isn't READY, if `animation` isn't one of its clips or is a clip without
+	/// a name, if `time` is outside the clip's length, or if `event` is below 0.
+	[CLink]
+	public static extern bool wgf_mesh_set_animation_event(wgf_mesh_t mesh, int32 animation, float time, int32 event);
+
+	[CLink]
+	public static extern int32 wgf_mesh_get_animation_event(wgf_mesh_t mesh, int32 animation, float time);
 }
