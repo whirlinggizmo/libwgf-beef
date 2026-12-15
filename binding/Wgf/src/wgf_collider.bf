@@ -97,6 +97,7 @@ public enum wgf_collider_shape_t : int32
 	WGF_COLLIDER_SHAPE_POLYGON = 2,
 	WGF_COLLIDER_SHAPE_SEGMENT = 3,
 	WGF_COLLIDER_SHAPE_BOX = 4,
+	WGF_COLLIDER_SHAPE_MESH = 5,
 }
 
 extension Api
@@ -107,6 +108,7 @@ extension Api
 	public const wgf_collider_shape_t WGF_COLLIDER_SHAPE_POLYGON = .WGF_COLLIDER_SHAPE_POLYGON;
 	public const wgf_collider_shape_t WGF_COLLIDER_SHAPE_SEGMENT = .WGF_COLLIDER_SHAPE_SEGMENT;
 	public const wgf_collider_shape_t WGF_COLLIDER_SHAPE_BOX = .WGF_COLLIDER_SHAPE_BOX;
+	public const wgf_collider_shape_t WGF_COLLIDER_SHAPE_MESH = .WGF_COLLIDER_SHAPE_MESH;
 	public const int32 WGF_COLLIDER_POLYGON_MAX = 16;
 
 	/// Sets the shape to a circle of `radius`, or gets a circle's radius. The setter also returns
@@ -134,6 +136,21 @@ extension Api
 
 	[CLink]
 	public static extern wgf_vec3_t wgf_collider_get_box(wgf_actor_t actor);
+
+	/// Sets the collider to a mesh: the triangles of the models at and under its actor, such as a level
+	/// made of a kit's pieces. A 3D arcade body with a capsule (wgf_arcade3d_set_capsule) walks on it
+	/// and is stopped by it, and cast_ray and overlap_sphere meet it.
+	///
+	/// - The triangles are placed in the parent's space where the models are when they are made, and
+	///   don't move after: a mesh collider is static. Set it again after moving its actor.
+	/// - They are made again, once a tick at most, while a model's file is still loading, and when the
+	///   models under it change (a file loaded again). A game doesn't wait for the files to load
+	///   before setting it.
+	/// - It doesn't meet other colliders as a trigger, and a box arcade body isn't stopped by it.
+	///
+	/// Returns false for an actor without a collider.
+	[CLink]
+	public static extern bool wgf_collider_set_mesh(wgf_actor_t actor);
 
 	/// Sets the shape to a convex polygon of `points`, about the actor's position.
 	///
