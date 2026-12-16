@@ -2,8 +2,8 @@
 //
 // wgf_debug.h
 //
-// For an application under development: a frame-rate overlay, and each frame's stats, read as
-// they are or recorded over a run.
+// For an application under development: a frame-rate overlay, each frame's stats, read as
+// they are or recorded over a run, and the parts of the last frame's work, timed.
 
 using System;
 
@@ -34,6 +34,19 @@ public enum wgf_frame_stat_t : int32
 	WGF_FRAME_STAT_COST_SLOWEST = 9,
 }
 
+/// The parts of a frame's work that are timed, on the main thread, as a benchmark reports them.
+/// Each is a share of the frame's cost (wgf_loop_get_frame_cost); what isn't in a part (the other
+/// components' systems, the UI, sounds) is counted in the cost alone.
+[AllowDuplicates]
+public enum wgf_frame_part_t : int32
+{
+	WGF_FRAME_PART_PHYSICS = 0,
+	WGF_FRAME_PART_ANIMATION = 1,
+	WGF_FRAME_PART_SKINNING = 2,
+	WGF_FRAME_PART_DRAW = 3,
+	WGF_FRAME_PART_APP = 4,
+}
+
 extension Api
 {
 	// each enum value, under its C name
@@ -47,6 +60,11 @@ extension Api
 	public const wgf_frame_stat_t WGF_FRAME_STAT_COST_MEAN = .WGF_FRAME_STAT_COST_MEAN;
 	public const wgf_frame_stat_t WGF_FRAME_STAT_COST_P95 = .WGF_FRAME_STAT_COST_P95;
 	public const wgf_frame_stat_t WGF_FRAME_STAT_COST_SLOWEST = .WGF_FRAME_STAT_COST_SLOWEST;
+	public const wgf_frame_part_t WGF_FRAME_PART_PHYSICS = .WGF_FRAME_PART_PHYSICS;
+	public const wgf_frame_part_t WGF_FRAME_PART_ANIMATION = .WGF_FRAME_PART_ANIMATION;
+	public const wgf_frame_part_t WGF_FRAME_PART_SKINNING = .WGF_FRAME_PART_SKINNING;
+	public const wgf_frame_part_t WGF_FRAME_PART_DRAW = .WGF_FRAME_PART_DRAW;
+	public const wgf_frame_part_t WGF_FRAME_PART_APP = .WGF_FRAME_PART_APP;
 
 	/// Sets or gets whether the frame-rate overlay is shown, for an application under development
 	/// (default: false).
@@ -123,4 +141,17 @@ extension Api
 	/// oldest first. Writes at most `count`, and returns the number written.
 	[CLink]
 	public static extern int32 wgf_debug_get_recorded_frame_times(float* out_, int32 count, bool costs);
+
+	/// Returns the seconds the last frame spent in `part`: read in a callback, the frame before's.
+	///
+	/// Parts are timed from the frame after the first call of this, so an application that never calls
+	/// it doesn't read the clock for them. Calls return 0 until a frame timed has ended: in the frame
+	/// of the first call and the next. Returns 0 for a value of `part` that isn't a part.
+	[CLink]
+	public static extern float wgf_debug_get_frame_part_time(wgf_frame_part_t part);
+
+	/// Returns the ticks the last frame ran (wgf_loop_set_tick_rate): 0, 1, or more, as the frames'
+	/// time requires. Read in a callback, the frame before's.
+	[CLink]
+	public static extern int32 wgf_debug_get_frame_ticks();
 }
