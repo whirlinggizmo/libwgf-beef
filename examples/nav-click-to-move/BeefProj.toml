@@ -1,0 +1,48 @@
+FileVersion = 1
+Dependencies = {corlib = "*", Wgf = "*"}
+
+[Project]
+Name = "NavClickToMove"
+StartupObject = "NavClickToMove.Program"
+
+# It doesn't load any files. Each build puts what libwgf's rule says an application ships (its docs/BINDINGS.md, "Shipping an
+# application"): on the desktop by libwgf's cmake/wgf_ship.cmake (the notices as
+# libwgf-THIRD_PARTY_NOTICES.md, and MsQuic where the executable names it), on the web the
+# notices, and on Android libwgf's tools/pack_apk.py (tools/android.py run) packs them into the APK. A web build also puts
+# web/index.html (libwgf's web/page.html, for this application) beside it, so its folder is the site.
+
+[Configs.Debug.Linux64]
+PostBuildCmds = ["cmake \"-DWGF_SHIP_APP=$(TargetPath)\" \"-DWGF_SHIP_LIB=$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/debug\" -P \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/cmake/wgf_ship.cmake\""]
+
+[Configs.Release.Linux64]
+PostBuildCmds = ["cmake \"-DWGF_SHIP_APP=$(TargetPath)\" \"-DWGF_SHIP_LIB=$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/release\" -P \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/cmake/wgf_ship.cmake\""]
+
+[Configs.Headless.Linux64]
+PostBuildCmds = ["cmake \"-DWGF_SHIP_APP=$(TargetPath)\" \"-DWGF_SHIP_LIB=$(Env WGF_HOME \"WGF_HOME-is-not-set\")/lib/linux-x64/debug-headless\" -P \"$(Env WGF_HOME \"WGF_HOME-is-not-set\")/cmake/wgf_ship.cmake\""]
+
+[Configs.Debug.wasm32]
+# the application as .js and .wasm only: a .html target would also have emcc write its own page
+TargetName = "$(ProjectName).js"
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/web/*\", \"$(TargetDir)\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
+
+[Configs.Release.wasm32]
+# the application as .js and .wasm only: a .html target would also have emcc write its own page
+TargetName = "$(ProjectName).js"
+# a release page, as libwgf's wgf_app.cmake links one: Closure minifies the JS, and only a
+# browser's environments are kept
+OtherLinkFlags = "$(LinkFlags) --closure=1 -sENVIRONMENT=web,worker"
+PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/web/*\", \"$(TargetDir)\")", "CopyFile(\"$(Env WGF_HOME \\\"WGF_HOME-is-not-set\\\")/THIRD_PARTY_NOTICES.md\", \"$(TargetDir)/libwgf-THIRD_PARTY_NOTICES.md\")"]
+
+[Configs.Debug.aarch64-none-linux-android26]
+# Android: BeefBuild writes the application as a static library, and tools/android.py links
+# it as libnavclicktomove.so beside its assets; tools/android.py run packs and starts it.
+BuildKind = "StaticLib"
+RelocType = "PIC"
+PostBuildCmds = ["python3 \"$(ProjectDir)/../../tools/android.py\" link --name $(ProjectName) --variant debug --build-dir \"$(BuildDir)\" --beef \"$(BeefPath)\""]
+
+[Configs.Release.aarch64-none-linux-android26]
+# Android: BeefBuild writes the application as a static library, and tools/android.py links
+# it as libnavclicktomove.so beside its assets; tools/android.py run packs and starts it.
+BuildKind = "StaticLib"
+RelocType = "PIC"
+PostBuildCmds = ["python3 \"$(ProjectDir)/../../tools/android.py\" link --name $(ProjectName) --variant release --build-dir \"$(BuildDir)\" --beef \"$(BeefPath)\""]
