@@ -233,8 +233,8 @@ extension Api
 	/// - set_sheet sets the sheet, and makes the sheet's texture the sprite's.
 	/// - play_clip plays the clip named `name` from its start, looping or once. If that clip is
 	///   already playing, it goes on.
-	/// - The clip steps each frame by the frame's time times its speed. The speed defaults to 1,
-	///   and 0 holds the clip still.
+	/// - The clip steps each frame by the frame's time times its time scale. The time scale
+	///   defaults to 1, and 0 holds the clip still; one below 0 is taken as 0.
 	///
 	/// The clip's state is one of these:
 	/// - PLAYING.
@@ -274,10 +274,10 @@ extension Api
 	public static extern int32 wgf_sprite_get_clip_frame(wgf_actor_t sprite);
 
 	[CLink]
-	public static extern bool wgf_sprite_set_clip_speed(wgf_actor_t sprite, float speed);
+	public static extern bool wgf_sprite_set_clip_time_scale(wgf_actor_t sprite, float time_scale);
 
 	[CLink]
-	public static extern float wgf_sprite_get_clip_speed(wgf_actor_t sprite);
+	public static extern float wgf_sprite_get_clip_time_scale(wgf_actor_t sprite);
 
 	/// Pops the events the sprite's clip raised as its frames came (wgf_sheet_set_clip_event).
 	///
