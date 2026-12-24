@@ -131,8 +131,9 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - [wgf_physics3d.h](binding/Wgf/src/wgf_physics3d.bf): Physics in 3D: rigid bodies on actors (wgf_body3d.h), and wheeled vehicles (wgf_vehicle.h).
 - [wgf_vehicle.h](binding/Wgf/src/wgf_vehicle.bf): A wheeled vehicle (WGF_COMPONENT_VEHICLE, wgf_component.h), on an actor with a dynamic body (wgf_body3d.h).
 
-## Finding a way: paths around walls, click to move
+## Finding a way: paths around walls, click to move, a crowd that chases
 
+- [wgf_nav_agent.h](binding/Wgf/src/wgf_nav_agent.bf): Agents: actors that find their way on a navmesh (wgf_navmesh.h) to a place, or after another actor, around its walls and around each other.
 - [wgf_navmesh.h](binding/Wgf/src/wgf_navmesh.bf): Navmeshes: the floors, ramps, and stairs of a level that an agent may walk, and paths found on them, as a click-to-move hero or a monster chasing it requires.
 
 ## UI: menus, HUD, health bars, skinned widgets
