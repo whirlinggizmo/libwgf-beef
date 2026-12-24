@@ -85,7 +85,9 @@ in order (`wgf_vec4_t rect = .(x, y, w, h);`, the same as `wgf_vec4_make`).
 - **Behaviors** (`wgf_behavior.h`) are named and given parameters by libwgf, but run by the game: \
 the binding doesn't have a runtime that calls them. Each tick, take the world's events \
 (`wgf_world_pop_events`: a behavior's CREATED and DESTROYED, its colliders' triggers) and call \
-your own code for them, as Asteroids does (`TakeEvents`).
+your own code for them, as Asteroids does (`TakeEvents`). Before ticking an actor's behavior, check \
+`wgf_actor_is_enabled_in_tree` (and `wgf_actor_is_paused_in_tree`, if it shouldn't run while paused), as \
+libwgf's own runtime does.
 - **Logging:** `wgf_log_message(WGF_LOG_LEVEL_INFO, text)`. The variadic `wgf_log_format` and the macros \
 (`wgf_log_info`) aren't bound: format with Beef first (`scope String()..AppendF(...)`).
 '''
