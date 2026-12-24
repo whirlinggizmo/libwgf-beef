@@ -81,6 +81,21 @@ extension Api
 	[CLink]
 	public static extern wgf_color_t wgf_model_get_tint(wgf_actor_t model);
 
+	/// Sets or gets a color the model's materials are multiplied by where their tint_mask_texture says
+	/// (wgf_material.h; default: white): a skin's shade, a dye, a team's color.
+	///
+	/// - The mask is the material's, and the color each model's own, so models that differ only by it
+	///   still share one draw. A material without a mask doesn't show it.
+	/// - It is apart from the tint, which covers the whole model: a dyed one can be tinted blue as it
+	///   freezes, flashed white by its instance value, and is as it was after.
+	/// - Its alpha doesn't do anything: the tint's makes a model see-through.
+	/// - Set on a glTF file's root, it multiplies its nodes' own, as the tint does.
+	[CLink]
+	public static extern bool wgf_model_set_mask_tint(wgf_actor_t model, wgf_color_t color);
+
+	[CLink]
+	public static extern wgf_color_t wgf_model_get_mask_tint(wgf_actor_t model);
+
 	/// Sets or gets the model's instance value: one number of its own that its shader reads
 	/// (default: 0). It is for what one model of many shows alone, such as a struck enemy's flash.
 	///
@@ -333,6 +348,20 @@ extension Api
 
 	[CLink]
 	public static extern wgf_mesh_t wgf_model_get_animations(wgf_actor_t model);
+
+	/// Sets or gets whether the model's animations play with their root held in place (default: no).
+	///
+	/// Held, the root (wgf_mesh_set_root_node, of the file the clips come from) stays where each clip
+	/// has it at its start, across the ground and about up. Its height and its tilt still play. It
+	/// applies to every clip the model plays: its base, a blend space's, and its layers'. Use it with
+	/// wgf_mesh_get_root_motion, by which the game moves the actor itself, so one file serves both.
+	///
+	/// set returns false for a model that isn't a file's root.
+	[CLink]
+	public static extern bool wgf_model_set_root_motion_held(wgf_actor_t model, bool held);
+
+	[CLink]
+	public static extern bool wgf_model_is_root_motion_held(wgf_actor_t model);
 
 	/// Plays a blend space on the model's base (wgf_blend_space.h): its clips blended by a position,
 	/// under the model's layers, as play_animation plays one clip.
