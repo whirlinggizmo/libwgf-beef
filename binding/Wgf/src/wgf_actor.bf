@@ -42,6 +42,7 @@ public enum wgf_actor_kind_t : int32
 	WGF_ACTOR_KIND_SPRITE_BATCH = 14,
 	WGF_ACTOR_KIND_TILEMAP_LAYER = 15,
 	WGF_ACTOR_KIND_CLIP2D = 16,
+	WGF_ACTOR_KIND_TRAIL3D = 17,
 }
 
 /// What wgf_actor_destroy does with the actor's children.
@@ -72,6 +73,7 @@ extension Api
 	public const wgf_actor_kind_t WGF_ACTOR_KIND_SPRITE_BATCH = .WGF_ACTOR_KIND_SPRITE_BATCH;
 	public const wgf_actor_kind_t WGF_ACTOR_KIND_TILEMAP_LAYER = .WGF_ACTOR_KIND_TILEMAP_LAYER;
 	public const wgf_actor_kind_t WGF_ACTOR_KIND_CLIP2D = .WGF_ACTOR_KIND_CLIP2D;
+	public const wgf_actor_kind_t WGF_ACTOR_KIND_TRAIL3D = .WGF_ACTOR_KIND_TRAIL3D;
 	public const wgf_actor_destroy_t WGF_ACTOR_DESTROY_CHILDREN = .WGF_ACTOR_DESTROY_CHILDREN;
 	public const wgf_actor_destroy_t WGF_ACTOR_KEEP_CHILDREN = .WGF_ACTOR_KEEP_CHILDREN;
 

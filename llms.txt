@@ -81,6 +81,7 @@ This is the index: what libwgf has, by what a game does with it. Look here befor
 - [wgf_model.h](binding/Wgf/src/wgf_model.bf): A model: an actor that shows a mesh on a layer (wgf_layer3d.h), lit by the layer's lights.
 - [wgf_shader.h](binding/Wgf/src/wgf_shader.bf): A custom shader: a shader of your own that draws a material.
 - [wgf_shape3d.h](binding/Wgf/src/wgf_shape3d.bf): A 3D shape: an actor that draws a simple shape on a 3D layer (wgf_layer3d.h), in one color, unlit.
+- [wgf_trail3d.h](binding/Wgf/src/wgf_trail3d.bf): A 3D trail: the ribbon a moving edge leaves behind it, such as a sword's as it is swung.
 
 ## Move things over time: cameras that follow, tweens, curves
 
