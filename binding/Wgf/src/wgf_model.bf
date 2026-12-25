@@ -156,6 +156,21 @@ extension Api
 	[CLink]
 	public static extern bool wgf_model_is_shadow_receiving(wgf_actor_t model);
 
+	/// Sets or gets how many lights can shadow the model at once, 0..8 (default: 4).
+	///
+	/// A model is lit by the 8 lights that reach it most (wgf_light.h). Of those that cast shadows, the
+	/// strongest `count` shadow it; the others light it without a shadow. More is closer to the truth and
+	/// costs more on every pixel of the model. Pieces of one floor given different counts, or fewer than
+	/// cast on them, may show a line where they meet.
+	///
+	/// Set on a glTF file's root, it is that of each of its nodes that doesn't have its own. It is clamped
+	/// to 0..8. get_max_shadows returns 0 for a handle that isn't a model.
+	[CLink]
+	public static extern bool wgf_model_set_max_shadows(wgf_actor_t model, int32 count);
+
+	[CLink]
+	public static extern int32 wgf_model_get_max_shadows(wgf_actor_t model);
+
 	/// Sets or gets what the model casts (default: MESH).
 	///
 	/// A BLOB is a flat, round shadow with a soft edge at the model's feet (its origin's height),
