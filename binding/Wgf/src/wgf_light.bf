@@ -31,6 +31,7 @@ namespace Wgf;
 /// - Any light can cast shadows (below), turned on for each light.
 /// - A model is lit by the 8 lights that reach it most, of the up to 256 of its layer that reach the
 ///   camera's view. So give a point or spot light a range: one without a range reaches everything.
+///   A light that must not lose its place has a priority (wgf_light_set_priority).
 [AllowDuplicates]
 public enum wgf_light_type_t : int32
 {
@@ -99,6 +100,24 @@ extension Api
 	[CLink]
 	public static extern float wgf_light_get_specular(wgf_actor_t light);
 
+	/// Sets or gets the light's priority, any whole number (default: 0): which lights are taken first where
+	/// there are more than there is room for.
+	///
+	/// - Lights of a higher priority are taken before those of a lower, whatever their strengths; among equal
+	///   ones, as without it. That is so for the 8 that light a model, those that shadow it
+	///   (wgf_model_set_max_shadows), the 16 that cast in a layer, and the 256 in view.
+	/// - So a player's own lamp at 1 lights what it reaches, however many torches are nearer.
+	/// - It doesn't extend a light's reach: a model outside its range isn't lit by it.
+	/// - Each light raised is one fewer place for the rest: a model that 8 raised lights reach isn't lit by a
+	///   brighter one beside it. Raise few.
+	///
+	/// set_priority returns false for an actor that isn't a light, and get_priority 0.
+	[CLink]
+	public static extern bool wgf_light_set_priority(wgf_actor_t light, int32 priority);
+
+	[CLink]
+	public static extern int32 wgf_light_get_priority(wgf_actor_t light);
+
 	/// Sets or gets how far a point or spot light reaches, in units (default: 0, unlimited).
 	///
 	/// The light fades to nothing at its range. A range below 0 is clamped to 0.
@@ -134,8 +153,9 @@ extension Api
 	/// - A point light casts every way from it, into six views that share its map. Each view a model is in
 	///   draws the model once more, so its map costs more than a spot's. The model it hangs in, such as a
 	///   lantern's, shadows it too, unless that model's casting is turned off.
-	/// - Up to 16 lights cast at once: the first ones a layer's draw finds in its tree. Past that, a
-	///   light lights the layer without shadowing it. Of them, a model is shadowed by the 4 that reach it
+	/// - Up to 16 lights cast at once: those of the highest priority (wgf_light_set_priority), and among
+	///   equals the first ones a layer's draw finds in its tree. Past that, a light lights the layer without
+	///   shadowing it. Of them, a model is shadowed by the 4 that reach it
 	///   most, or as many as it is set to (wgf_model_set_max_shadows).
 	/// - Each casting light has a map of its own, all of one size: 16 lights at 2048 take 256 MB of the
 	///   GPU's memory.

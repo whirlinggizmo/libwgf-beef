@@ -14,6 +14,16 @@ using System;
 
 namespace Wgf;
 
+/// When a model's outline shows (wgf_model_set_outline).
+[AllowDuplicates]
+public enum wgf_outline_t : int32
+{
+	WGF_OUTLINE_NONE = 0,
+	WGF_OUTLINE_HIDDEN = 1,
+	WGF_OUTLINE_VISIBLE = 2,
+	WGF_OUTLINE_BOTH = 3,
+}
+
 /// What a model casts into a light's shadow map.
 [AllowDuplicates]
 public enum wgf_shadow_shape_t : int32
@@ -25,6 +35,10 @@ public enum wgf_shadow_shape_t : int32
 extension Api
 {
 	// each enum value, under its C name
+	public const wgf_outline_t WGF_OUTLINE_NONE = .WGF_OUTLINE_NONE;
+	public const wgf_outline_t WGF_OUTLINE_HIDDEN = .WGF_OUTLINE_HIDDEN;
+	public const wgf_outline_t WGF_OUTLINE_VISIBLE = .WGF_OUTLINE_VISIBLE;
+	public const wgf_outline_t WGF_OUTLINE_BOTH = .WGF_OUTLINE_BOTH;
 	public const wgf_shadow_shape_t WGF_SHADOW_SHAPE_MESH = .WGF_SHADOW_SHAPE_MESH;
 	public const wgf_shadow_shape_t WGF_SHADOW_SHAPE_BLOB = .WGF_SHADOW_SHAPE_BLOB;
 	public const int32 WGF_MODEL_LAYERS = 4;
@@ -170,6 +184,71 @@ extension Api
 
 	[CLink]
 	public static extern int32 wgf_model_get_max_shadows(wgf_actor_t model);
+
+	/// Sets or gets an outline around the model, in a color of its own, over what hides it (default:
+	/// WGF_OUTLINE_NONE).
+	///
+	/// - The line is drawn outside the model, against its edge, and never over it. Where a wall hides half of
+	///   a model, HIDDEN's line follows the hidden half and ends at the wall's edge.
+	/// - What hides it is what is opaque on its layer. Its own body doesn't, nor does another outlined model
+	///   in front of it, and models that overlap have one line around them all
+	///   (wgf_model_set_outline_priority says otherwise). Where a shader leaves a hole
+	///   in a wall, what is seen through it isn't hidden.
+	/// - A part hidden by little, a foot sunk in a floor, isn't: by less than a twentieth of the model's size.
+	/// - It is drawn after the layer's opaque models, under its see-through ones. A see-through model has one too.
+	/// - It is the model's mesh that is outlined, as its joints pose it: a custom shader that moves its vertices
+	///   doesn't move its outline.
+	/// - The model is drawn twice more, without lights, and a third time with a fill: its vertices are what that
+	///   costs.
+	///
+	/// Set on a glTF file's root, the outline is the whole file's: the settings below too. A node given any of
+	/// them has its own, which begin as its root's.
+	///
+	/// set_outline returns false for a value that isn't a wgf_outline_t. For an actor that isn't a model, each setter
+	/// here returns false, and each getter 0.
+	[CLink]
+	public static extern bool wgf_model_set_outline(wgf_actor_t model, wgf_outline_t outline);
+
+	[CLink]
+	public static extern wgf_outline_t wgf_model_get_outline(wgf_actor_t model);
+
+	/// Sets or gets the outline's color (default: white). Its alpha is how strong it is: 0 is no line.
+	[CLink]
+	public static extern bool wgf_model_set_outline_color(wgf_actor_t model, wgf_color_t color);
+
+	[CLink]
+	public static extern wgf_color_t wgf_model_get_outline_color(wgf_actor_t model);
+
+	/// Sets or gets the outline's width, in the screen's pixels (default: 2), the same at any distance. A screen
+	/// with a DPI scale has that many more in the line. 0 is no line.
+	///
+	/// set_outline_width returns false for a width below 0, or one that isn't finite.
+	[CLink]
+	public static extern bool wgf_model_set_outline_width(wgf_actor_t model, float width);
+
+	[CLink]
+	public static extern float wgf_model_get_outline_width(wgf_actor_t model);
+
+	/// Sets or gets a color drawn over the model inside its outline, where the outline shows (default:
+	/// transparent, nothing drawn). Its alpha is how much of the model it covers. With a width of 0 it is a flat
+	/// silhouette without a line.
+	[CLink]
+	public static extern bool wgf_model_set_outline_fill_color(wgf_actor_t model, wgf_color_t color);
+
+	[CLink]
+	public static extern wgf_color_t wgf_model_get_outline_fill_color(wgf_actor_t model);
+
+	/// Sets or gets the outline's priority, any whole number (default: 0): which outlined models it shows through.
+	///
+	/// - An outlined model of a lower priority hides it as a wall does, so it is outlined through that model.
+	///   One of the same priority or a higher one doesn't hide it, and its line isn't drawn over that model.
+	/// - So with a hero at 1 and a horde at 0, both WGF_OUTLINE_HIDDEN, the hero shows through walls and
+	///   through the horde, and the horde through walls alone, one line around those that overlap.
+	[CLink]
+	public static extern bool wgf_model_set_outline_priority(wgf_actor_t model, int32 priority);
+
+	[CLink]
+	public static extern int32 wgf_model_get_outline_priority(wgf_actor_t model);
 
 	/// Sets or gets what the model casts (default: MESH).
 	///

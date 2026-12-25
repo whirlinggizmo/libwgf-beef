@@ -31,16 +31,18 @@ NUMBERS = {
     'uint32_t': 'uint32', 'int64_t': 'int64', 'uint64_t': 'uint64',
 }
 
-# names Beef reserves, which a parameter can't be named
+# names Beef reserves, which a parameter can't be named: the keywords of Beef's parser
+# (IDEHelper/Compiler/BfParser.cpp), and unsafe
 KEYWORDS = {
     'abstract', 'alignof', 'alloctype', 'append', 'as', 'asm', 'base', 'box', 'break', 'case', 'catch',
     'checked', 'class', 'comptype', 'concrete', 'const', 'continue', 'decltype', 'default', 'defer',
-    'delegate', 'delete', 'do', 'else', 'enum', 'explicit', 'extension', 'extern', 'false', 'finally',
-    'fixed', 'for', 'function', 'if', 'implicit', 'in', 'interface', 'internal', 'is', 'isconst', 'let',
-    'mixin', 'mut', 'namespace', 'new', 'null', 'nullable', 'offsetof', 'operator', 'out', 'override',
-    'params', 'private', 'protected', 'public', 'readonly', 'ref', 'repeat', 'rettype', 'return', 'scope',
-    'sealed', 'sizeof', 'static', 'strideof', 'struct', 'switch', 'this', 'throw', 'true', 'try',
-    'typealias', 'typeof', 'unchecked', 'unsafe', 'using', 'var', 'virtual', 'volatile', 'where', 'while',
+    'delegate', 'delete', 'do', 'else', 'enum', 'explicit', 'extension', 'extern', 'fallthrough', 'false',
+    'finally', 'fixed', 'for', 'foreach', 'function', 'goto', 'if', 'implicit', 'in', 'inline', 'interface',
+    'internal', 'is', 'isconst', 'let', 'mixin', 'mut', 'nameof', 'namespace', 'new', 'null', 'nullable',
+    'offsetof', 'operator', 'out', 'override', 'params', 'private', 'protected', 'public', 'readonly', 'ref',
+    'repeat', 'rettype', 'return', 'scope', 'sealed', 'sizeof', 'static', 'strideof', 'struct', 'switch',
+    'this', 'throw', 'true', 'try', 'typealias', 'typeof', 'unchecked', 'unsafe', 'unsigned', 'using', 'var',
+    'virtual', 'volatile', 'when', 'where', 'while', 'yield',
 }
 
 SHIM_PREFIX = 'wgfbeef_'
