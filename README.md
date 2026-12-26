@@ -38,6 +38,8 @@ libwgf-zenc.
     body (`wgf_arcade3d_set_capsule`) walking a level whose collider is its triangles (`wgf_collider_set_mesh`).
   - `nav-click-to-move/`: libwgf's C example of that name, ported the same way: a navmesh
     (`wgf_navmesh`) built from a level's models, and a hero walking the paths found on it.
+  - `gfx-bloom/`: libwgf's C example of that name, ported the same way: lamps and a fire's sparks
+    glowing in the dark (`wgf_layer3d_set_bloom`), and the 3D layer's contrast, saturation, and color filter.
 
 ## How the types cross
 
