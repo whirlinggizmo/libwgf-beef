@@ -42,6 +42,8 @@ libwgf-zenc.
     glowing in the dark (`wgf_layer3d_set_bloom`), and the 3D layer's contrast, saturation, and color filter.
   - `gfx-decals/`: libwgf's C example of that name, ported the same way: wet paint splashed on a floor
     and what stands on it, and a circling marker that glows (`wgf_decal3d`), their pictures made in the example.
+  - `gfx-lit-particles/`: libwgf's C example of that name, ported the same way: gray smoke and dust in a
+    dark room, colored by the lamps that circle through it (`wgf_emitter3d_set_lit`).
 
 ## How the types cross
 
