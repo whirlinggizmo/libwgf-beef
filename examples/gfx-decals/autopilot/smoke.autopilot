@@ -1,0 +1,4 @@
+wgf-autopilot 1
+# a smoke run: its files loaded, then three seconds of it
+at 0 wait core.loading == 0
+at 180 end

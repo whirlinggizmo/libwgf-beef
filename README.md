@@ -40,6 +40,8 @@ libwgf-zenc.
     (`wgf_navmesh`) built from a level's models, and a hero walking the paths found on it.
   - `gfx-bloom/`: libwgf's C example of that name, ported the same way: lamps and a fire's sparks
     glowing in the dark (`wgf_layer3d_set_bloom`), and the 3D layer's contrast, saturation, and color filter.
+  - `gfx-decals/`: libwgf's C example of that name, ported the same way: wet paint splashed on a floor
+    and what stands on it, and a circling marker that glows (`wgf_decal3d`), their pictures made in the example.
 
 ## How the types cross
 
