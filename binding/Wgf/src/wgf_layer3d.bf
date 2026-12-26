@@ -33,12 +33,24 @@ public enum wgf_layer3d_tonemap_t : int32
 	WGF_LAYER3D_TONEMAP_ACES = 2,
 }
 
+/// How a layer's decals are drawn (wgf_decal3d.h, wgf_layer3d_set_decal_mode).
+[AllowDuplicates]
+public enum wgf_decal_mode_t : int32
+{
+	WGF_DECAL_MODE_NONE = 0,
+	WGF_DECAL_MODE_SIMPLE = 1,
+	WGF_DECAL_MODE_FULL = 2,
+}
+
 extension Api
 {
 	// each enum value, under its C name
 	public const wgf_layer3d_tonemap_t WGF_LAYER3D_TONEMAP_NONE = .WGF_LAYER3D_TONEMAP_NONE;
 	public const wgf_layer3d_tonemap_t WGF_LAYER3D_TONEMAP_NEUTRAL = .WGF_LAYER3D_TONEMAP_NEUTRAL;
 	public const wgf_layer3d_tonemap_t WGF_LAYER3D_TONEMAP_ACES = .WGF_LAYER3D_TONEMAP_ACES;
+	public const wgf_decal_mode_t WGF_DECAL_MODE_NONE = .WGF_DECAL_MODE_NONE;
+	public const wgf_decal_mode_t WGF_DECAL_MODE_SIMPLE = .WGF_DECAL_MODE_SIMPLE;
+	public const wgf_decal_mode_t WGF_DECAL_MODE_FULL = .WGF_DECAL_MODE_FULL;
 
 	/// Creates a 3D layer, without a camera or ambient light, and with NEUTRAL tone mapping
 	/// at an exposure of 0.
@@ -165,6 +177,23 @@ extension Api
 
 	[CLink]
 	public static extern float wgf_layer3d_get_exposure(wgf_actor_t layer);
+
+	/// Sets or gets how the layer's decals are drawn (default: WGF_DECAL_MODE_FULL), a game's quality to choose.
+	///
+	/// At FULL a decal is lit as the surface is, with its own roughness and bumps: blood can be wet. Each pixel of a
+	/// model that decals reach costs more, whether it is under one or not.
+	///
+	/// At SIMPLE a decal darkens and colors what is drawn under it, and adds its own light. It has the surface's light
+	/// and shadows, and costs little. Its roughness and normal map aren't used, skinned models don't show any, and a
+	/// model isn't limited to 8. One that moves each frame, or is on something that does, costs CPU time in proportion
+	/// to the triangles under it.
+	///
+	/// set_decal_mode returns false if `mode` isn't a wgf_decal_mode_t.
+	[CLink]
+	public static extern bool wgf_layer3d_set_decal_mode(wgf_actor_t layer, wgf_decal_mode_t mode);
+
+	[CLink]
+	public static extern wgf_decal_mode_t wgf_layer3d_get_decal_mode(wgf_actor_t layer);
 
 	/// Sets or gets the layer's bloom: how strong the glow around its bright parts is (default: 0, none), such as
 	/// flames, sparks, and the highlights on metal.
