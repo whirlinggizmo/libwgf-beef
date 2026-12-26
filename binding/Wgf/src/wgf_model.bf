@@ -185,6 +185,18 @@ extension Api
 	[CLink]
 	public static extern int32 wgf_model_get_max_shadows(wgf_actor_t model);
 
+	/// Sets or gets the light layers the model is on, as bits (default: 1). A light lights the model where its mask
+	/// has one of them (wgf_light_set_light_mask), and every light does until it is given one: so put the tops of
+	/// the walls on layer 2, and have a hero's lamp leave 2 out. At 0, no light does.
+	///
+	/// Set on a glTF file's root, it is that of each of its nodes that doesn't have its own. Any number is
+	/// accepted. get_light_layer returns 0 for a handle that isn't a model.
+	[CLink]
+	public static extern bool wgf_model_set_light_layer(wgf_actor_t model, int32 layers);
+
+	[CLink]
+	public static extern int32 wgf_model_get_light_layer(wgf_actor_t model);
+
 	/// Sets or gets an outline around the model, in a color of its own, over what hides it (default:
 	/// WGF_OUTLINE_NONE).
 	///
