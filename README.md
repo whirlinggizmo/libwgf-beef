@@ -44,6 +44,8 @@ libwgf-zenc.
     and what stands on it, and a circling marker that glows (`wgf_decal3d`), their pictures made in the example.
   - `gfx-lit-particles/`: libwgf's C example of that name, ported the same way: gray smoke and dust in a
     dark room, colored by the lamps that circle through it (`wgf_emitter3d_set_lit`).
+  - `gfx-wounds/`: libwgf's C example of that name, ported the same way: two robots, and wounds that stay
+    where they were made as the robots move, each a decal under the nearest joint (`wgf_model_find_node`).
 
 ## How the types cross
 
@@ -51,7 +53,7 @@ libwgf-zenc.
   is none.
 - **Enums:** Beef enums over `int32`. Each value is also a constant in `Wgf.Api` under its C name,
   so `wgf_keyboard_is_down(WGF_KEY_SPACE)` reads as it does in C. A flags enum's values
-  (`wgf_window_flag_t`, `wgf_asset_ensure_flag_t`) are `uint32` constants, combined with `|` and
+  (those of a `wgf_*_flag_t`, such as `wgf_window_flag_t`) are `uint32` constants, combined with `|` and
   passed as the number the call takes: `wgf_window_set_flags(WGF_WINDOW_FLAG_MSAA | WGF_WINDOW_FLAG_VSYNC_OFF)`.
 - **The math values** (`wgf_vec2_t`, `wgf_vec3_t`, `wgf_vec4_t`, `wgf_quat_t`, `wgf_mat4_t`):
   `[CRepr]` structs with the header's fields, passed and returned by value as C does. Each but
