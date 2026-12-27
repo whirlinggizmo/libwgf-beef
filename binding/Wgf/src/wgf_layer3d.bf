@@ -42,6 +42,16 @@ public enum wgf_decal_mode_t : int32
 	WGF_DECAL_MODE_FULL = 2,
 }
 
+/// What may change on a layer, for wgf_layer3d_prepare_shaders: combined with |.
+[AllowDuplicates]
+public enum wgf_layer3d_change_flag_t : int32
+{
+	WGF_LAYER3D_CHANGE_NONE = 0,
+	WGF_LAYER3D_CHANGE_HIGHLIGHTS = 1,
+	WGF_LAYER3D_CHANGE_SHADOWS = 2,
+	WGF_LAYER3D_CHANGE_DECALS = 4,
+}
+
 extension Api
 {
 	// each enum value, under its C name
@@ -51,6 +61,10 @@ extension Api
 	public const wgf_decal_mode_t WGF_DECAL_MODE_NONE = .WGF_DECAL_MODE_NONE;
 	public const wgf_decal_mode_t WGF_DECAL_MODE_SIMPLE = .WGF_DECAL_MODE_SIMPLE;
 	public const wgf_decal_mode_t WGF_DECAL_MODE_FULL = .WGF_DECAL_MODE_FULL;
+	public const uint32 WGF_LAYER3D_CHANGE_NONE = 0;
+	public const uint32 WGF_LAYER3D_CHANGE_HIGHLIGHTS = 1;
+	public const uint32 WGF_LAYER3D_CHANGE_SHADOWS = 2;
+	public const uint32 WGF_LAYER3D_CHANGE_DECALS = 4;
 
 	/// Creates a 3D layer, without a camera or ambient light, and with NEUTRAL tone mapping
 	/// at an exposure of 0.
@@ -73,6 +87,26 @@ extension Api
 	/// Outside a frame, or without a camera, it doesn't do anything.
 	[CLink]
 	public static extern void wgf_layer3d_draw(wgf_actor_t layer);
+
+	/// Builds ahead the shaders the layer's models require, so that none is built as something first appears, which
+	/// in a page can stop a frame for tens of milliseconds, and on a phone for longer.
+	///
+	/// - They are those of every model in the layer: out of view, hidden, and disabled ones too. A model whose mesh
+	///   is PENDING isn't counted yet, so call it once the files are loaded.
+	/// - They are what could be required, wherever things stand and move, so more than one view requires. Set the
+	///   limits a model has first, as fewer are built for it: without decals (wgf_model_set_max_decals at 0, or on
+	///   other layers than the decals), or without shadows (wgf_model_set_max_shadows at 0, or not receiving them).
+	/// - `flags` states what may change later, WGF_LAYER3D_CHANGE_* flags combined, and the shaders for that are
+	///   built too. Each multiplies them, by up to 3 for the highlights, 4 for the shadows, and 2 for the decals: so
+	///   name what the game does, not all of them.
+	/// - Shadows and decals are prepared only where they are enabled (wgf_app.h).
+	/// - They are built over the next frames, within the load budget (wgf_resource_set_load_budget), and
+	///   wgf_render_get_waiting_count returns how many are left.
+	///
+	/// Returns how many are to be built that weren't: 0 where all are there, for a handle that isn't a 3D layer, and
+	/// before gfx runs.
+	[CLink]
+	public static extern int32 wgf_layer3d_prepare_shaders(wgf_actor_t layer, uint32 flags);
 
 	/// Draws the layer as wgf_layer3d_draw does, but through `camera` in place of its own.
 	///

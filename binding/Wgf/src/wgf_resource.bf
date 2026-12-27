@@ -126,6 +126,16 @@ extension Api
 	[CLink]
 	public static extern wgf_handle_t wgf_resource_get_owner();
 
+	/// Returns how many resources of every kind are PENDING, and how many have FAILED and haven't been released.
+	///
+	/// For a loading screen: create what the scene requires, and wait until none is pending. A file that is only
+	/// being fetched ahead (wgf_asset_ensure) isn't a resource, and isn't counted.
+	[CLink]
+	public static extern int32 wgf_resource_get_pending_count();
+
+	[CLink]
+	public static extern int32 wgf_resource_get_failed_count();
+
 	/// Sets or gets the load budget: the milliseconds each frame may spend on loading, so that
 	/// loading doesn't stall the frames it runs beside (default: 4).
 	///
