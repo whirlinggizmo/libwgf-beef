@@ -48,6 +48,8 @@ libwgf-zenc.
     where they were made as the robots move, each a decal under the nearest joint (`wgf_model_find_node`).
   - `gfx-fog/`: libwgf's C example of that name, ported the same way: a colonnade whose far end is lost
     in fog, with a haze and a mist on its floor to turn on and off (`wgf_layer3d_set_linear_fog`).
+  - `gfx-light-volume/`: libwgf's C example of that name, ported the same way: 12 rooms with 72 lamps,
+    baked into a grid that lights what moves through them (`wgf_light_volume_bake`), or live.
 
 ## How the types cross
 
