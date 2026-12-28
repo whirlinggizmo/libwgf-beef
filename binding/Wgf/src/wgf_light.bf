@@ -143,6 +143,16 @@ extension Api
 	[CLink]
 	public static extern int32 wgf_light_get_light_mask(wgf_actor_t light);
 
+	/// Sets or gets whether a light volume's bake has the light (wgf_light_volume.h; default: not).
+	///
+	/// What is in the volume is lit by its cells once it is baked, and not by the light itself, so any number of still
+	/// lights, a hall's torches, costs what one does. Until the bake, and without a volume, it doesn't change anything.
+	[CLink]
+	public static extern bool wgf_light_set_baked(wgf_actor_t light, bool baked);
+
+	[CLink]
+	public static extern bool wgf_light_is_baked(wgf_actor_t light);
+
 	/// Sets or gets how far a point or spot light reaches, in units (default: 0, unlimited).
 	///
 	/// The light fades to nothing at its range. A range below 0 is clamped to 0.
