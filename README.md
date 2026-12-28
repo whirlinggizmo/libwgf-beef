@@ -46,6 +46,8 @@ libwgf-zenc.
     dark room, colored by the lamps that circle through it (`wgf_emitter3d_set_lit`).
   - `gfx-wounds/`: libwgf's C example of that name, ported the same way: two robots, and wounds that stay
     where they were made as the robots move, each a decal under the nearest joint (`wgf_model_find_node`).
+  - `gfx-fog/`: libwgf's C example of that name, ported the same way: a colonnade whose far end is lost
+    in fog, with a haze and a mist on its floor to turn on and off (`wgf_layer3d_set_linear_fog`).
 
 ## How the types cross
 
