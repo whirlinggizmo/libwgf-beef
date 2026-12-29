@@ -391,13 +391,14 @@ extension Api
 	///                    READY), one's name ("" for none), the first one so named (-1 for
 	///                    none), and its length in seconds (its last key's time; 0 for none)
 	///   play             plays `animation` from its start (from its end with a negative time
-	///                    scale),
-	///                    PLAYING, from any state. It is posed at once. A `fade` > 0 crossfades
-	///                    into it over that many seconds, from what shows now: the clip that was
-	///                    playing, still moving, or the pose held (a crossfade's middle, or a
-	///                    clip not moving). Each node's place, turn, and scale are blended. A
-	///                    `fade` of 0 or less cuts to it. A node that another animation of the
-	///                    file moves, and this one doesn't, is at the file's rest pose. Played
+	///                    scale), PLAYING, from any state: again and again with `loop`, once
+	///                    without. It is posed at once. A `fade` > 0 crossfades into it over
+	///                    that many seconds, from what shows now: the clip that was playing,
+	///                    still moving, and looping or not as it did, or the pose held (a
+	///                    crossfade's middle, or a clip not moving). Each node's place, turn,
+	///                    and scale are blended. A `fade` of 0 or less cuts to it. A node that
+	///                    another animation of the file moves, and this one doesn't, is at the
+	///                    file's rest pose. Played
 	///                    before the file is READY, it plays once the file is there. If the file
 	///                    hasn't that animation, it is dropped then (warned). Returns false for
 	///                    a model that isn't a file's root, a negative animation, a fade that
@@ -418,7 +419,7 @@ extension Api
 	///                    backwards. 0 holds, still PLAYING. Returns false for a time scale
 	///                    that isn't finite
 	///   loop             wraps at the end (the default), or holds the last pose and becomes
-	///                    COMPLETE
+	///                    COMPLETE. Each play states it; set_loop changes it for what plays now
 	///   time             where it is, in seconds from its start. set_time poses it there at
 	///                    once, wrapped when looping and clamped to [0, duration] when not. It
 	///                    leaves the state as it is. Returns false for a time that isn't finite
@@ -444,7 +445,7 @@ extension Api
 	public static extern float wgf_model_get_animation_duration(wgf_actor_t model, int32 animation);
 
 	[CLink]
-	public static extern bool wgf_model_play_animation(wgf_actor_t model, int32 animation, float fade);
+	public static extern bool wgf_model_play_animation(wgf_actor_t model, int32 animation, float fade, bool loop);
 
 	[CLink]
 	public static extern int32 wgf_model_get_animation(wgf_actor_t model);
@@ -572,8 +573,9 @@ extension Api
 	/// - set_blend_position places the blend: each frame, as the character turns or speeds up. It
 	///   starts at (0, 0).
 	/// - Its clips play in step, the blend moving through its length (its clips' lengths averaged by
-	///   their weights) at the model's time scale. Pause, resume, stop, loop, and state work as they do for
-	///   a clip. The time (set_animation_time, get_animation_time) is the blend's, in seconds of that
+	///   their weights) at the model's time scale. It loops, whatever was played before it, until
+	///   set_animation_loop changes it. Pause, resume, stop, and state work as they do for a clip.
+	///   The time (set_animation_time, get_animation_time) is the blend's, in seconds of that
 	///   length.
 	/// - get_animation returns the clip weighed most now.
 	/// - sync_animation copies the space, its position, and its phase, so a modular character's parts

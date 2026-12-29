@@ -127,7 +127,8 @@ class Program
 	static void Play()
 	{
 		for (int r < ROBOTS)
-			wgf_model_play_animation(sRobots[r], wgf_model_find_animation(sRobots[r], sClips[(sClip + r) % 4]), 0.25f);
+			wgf_model_play_animation(sRobots[r], wgf_model_find_animation(sRobots[r], sClips[(sClip + r) % 4]), 0.25f,
+				true);
 	}
 
 	static void Init(void* user)
