@@ -23,8 +23,6 @@ class Program
 	const int PARTS = 4;
 	const float RADIUS = 4.0f;
 	const float RUN_SPEED = 6.0f; // metres a second at the runs' pace, the character scaled 2
-	const int32 STEP = 1; // the events' numbers
-	const int32 STRIKE = 2;
 
 	static String[PARTS] sPartPaths = .("models/characters/Adventurer_Body.glb",
 		"models/characters/Adventurer_Legs.glb",
@@ -94,11 +92,11 @@ class Program
 		{
 			let run = wgf_model_find_animation(sHero, sRuns[i]);
 			let length = wgf_model_get_animation_duration(sHero, run);
-			wgf_mesh_set_animation_event(sClips, run, 0.0f, STEP);
-			wgf_mesh_set_animation_event(sClips, run, length * 0.5f, STEP);
+			wgf_mesh_add_animation_event(sClips, run, 0.0f, "step");
+			wgf_mesh_add_animation_event(sClips, run, length * 0.5f, "step");
 		}
 		sSlash = wgf_model_find_animation(sHero, "CharacterArmature|Sword_Slash");
-		wgf_mesh_set_animation_event(sClips, sSlash, 0.45f, STRIKE);
+		wgf_mesh_add_animation_event(sClips, sSlash, 0.45f, "strike");
 		wgf_model_play_blend_space(sHero, sSpace, 0.0f);
 		sStarted = true;
 	}
@@ -107,7 +105,6 @@ class Program
 	{
 		let dt = wgf_loop_get_frame_delta_time();
 		let line = scope String();
-		int32[16] events = ?;
 		if (wgf_app_can_quit() && wgf_keyboard_is_pressed(WGF_KEY_ESCAPE))
 			wgf_app_quit();
 		if (!sStarted && wgf_resource_get_status(sClips) == WGF_RESOURCE_STATUS_READY &&
@@ -135,12 +132,14 @@ class Program
 				wgf_model_play_layer_animation(sHero, 0, sSlash, "Torso", 0.15f, false); // the legs run on
 				sSince = 0.0f;
 			}
-			let n = wgf_model_pop_animation_events(sHero, &events, 16);
-			for (int i < n)
+			while (true)
 			{
-				if (events[i] == STEP)
+				let event = StringView(wgf_model_pop_animation_event(sHero));
+				if (event.IsEmpty)
+					break;
+				if (event == "step")
 					sSteps++;
-				if (events[i] == STRIKE)
+				if (event == "strike")
 				{
 					sStrikes++;
 					sFlash = 1.0f;

@@ -595,11 +595,11 @@ extension Api
 	[CLink]
 	public static extern wgf_vec2_t wgf_model_get_blend_position(wgf_actor_t model);
 
-	/// Pops the events the model's clips passed as they played (wgf_mesh_set_animation_event).
+	/// Pops an event the model's clips passed as they played, by its name: one its file has, or one
+	/// added in code (wgf_mesh_add_animation_event).
 	///
-	/// - The events are written into `out`, oldest first, as many as fit in `count`. Popped events
-	///   are removed; the rest wait for the next call. A model keeps 32 at most: past it, the newest
-	///   are dropped.
+	/// - Each call returns the oldest not popped yet, and removes it. Call it until it returns "",
+	///   each frame. A model keeps 32 at most: past it, the newest are dropped.
 	/// - The base clip's events and each layer's are passed, in the order they were reached. A layer
 	///   fading out doesn't pass its events.
 	/// - In a blend space, the events of the clip weighed most alone are passed, so two runs blended
@@ -607,9 +607,10 @@ extension Api
 	/// - An event at a clip's start is passed as it starts to play, and each loop's events again.
 	///   Setting the time (set_animation_time) doesn't pass the events it skips.
 	///
-	/// Returns how many events it wrote, or 0 for a model that isn't a file's root.
+	/// Returns "" when none is left, or for a model that isn't a file's root. The name is valid as long as
+	/// the application runs.
 	[CLink]
-	public static extern int32 wgf_model_pop_animation_events(wgf_actor_t model, int32* out_, int32 count);
+	public static extern char8* wgf_model_pop_animation_event(wgf_actor_t model);
 
 	/// Returns the box around every model at and under `actor`: its least and greatest corner.
 	///
