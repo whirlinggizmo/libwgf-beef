@@ -46,7 +46,8 @@ namespace Wgf;
 ///
 /// A box's, sphere's, or capsule's size isn't scaled with its actor. A convex or mesh shape is
 /// read from the models at and under the actor, as they are drawn. That includes the actor's
-/// own scale and each model's place under it.
+/// own scale and each model's place under it. wgf_body3d_set_model names one of them to be read
+/// in place of them all.
 ///
 /// The body's place is in its 3D layer's space, and the actor may be anywhere in the layer's
 /// tree.
@@ -118,6 +119,19 @@ extension Api
 
 	[CLink]
 	public static extern wgf_vec3_t wgf_body3d_get_size(wgf_actor_t actor);
+
+	/// Sets or gets what a CONVEX or MESH shape is read from: the models at and under `model`, where
+	/// it is from the actor when the body is created (default: 0, the actor itself). So a crate
+	/// collides as a simpler model under it, hidden or not (wgf_actor_set_visible).
+	///
+	/// set_model returns false for an actor without a body, or a `model` that isn't an actor. A body
+	/// whose `model` is destroyed goes on as it is, and is read from its actor again when it is next
+	/// created. get_model returns 0 for the default.
+	[CLink]
+	public static extern bool wgf_body3d_set_model(wgf_actor_t actor, wgf_actor_t model);
+
+	[CLink]
+	public static extern wgf_actor_t wgf_body3d_get_model(wgf_actor_t actor);
 
 	/// Sets or gets the shape's offset and the center of mass's offset, in the actor's space
 	/// (default: 0, 0, 0 for each).
