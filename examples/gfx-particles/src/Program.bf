@@ -275,7 +275,7 @@ class Program
 		let flame = wgf_texture_create("textures/flame.png");
 		MakeFlame(flame);
 		wgf_resource_release(flame);
-		let rabbit = wgf_texture_create("textures/wabbit_alpha.png");
+		let rabbit = wgf_texture_create("textures/rabbit.png");
 		MakeRabbits(rabbit);
 		wgf_resource_release(rabbit);
 		let size = wgf_window_get_size();
