@@ -21,7 +21,6 @@ public enum wgf_window_flag_t : int32
 	WGF_WINDOW_FLAG_TRANSPARENT = 1,
 	WGF_WINDOW_FLAG_MSAA = 2,
 	WGF_WINDOW_FLAG_VSYNC_OFF = 4,
-	WGF_WINDOW_FLAG_LOW_DPI = 8,
 }
 
 /// Which way up the screen is held.
@@ -57,7 +56,6 @@ extension Api
 	public const uint32 WGF_WINDOW_FLAG_TRANSPARENT = 1;
 	public const uint32 WGF_WINDOW_FLAG_MSAA = 2;
 	public const uint32 WGF_WINDOW_FLAG_VSYNC_OFF = 4;
-	public const uint32 WGF_WINDOW_FLAG_LOW_DPI = 8;
 	public const wgf_window_orientation_t WGF_WINDOW_ORIENTATION_ANY = .WGF_WINDOW_ORIENTATION_ANY;
 	public const wgf_window_orientation_t WGF_WINDOW_ORIENTATION_LANDSCAPE = .WGF_WINDOW_ORIENTATION_LANDSCAPE;
 	public const wgf_window_orientation_t WGF_WINDOW_ORIENTATION_PORTRAIT = .WGF_WINDOW_ORIENTATION_PORTRAIT;
@@ -230,11 +228,10 @@ extension Api
 	///   TRANSPARENT  Desktop: where the window system allows it. Web: the page under the canvas
 	///                shows.
 	///   MSAA         A request. A platform may provide fewer samples, and gfx draws with what the
-	///                window obtained (wgf_window_get_msaa_samples).
+	///                window obtained (wgf_window_get_msaa_samples). A 3D layer's samples may be
+	///                changed as the application runs (wgf_render_set_3d_msaa_samples).
 	///   VSYNC_OFF    Frames run as fast as they can, or at the target fps. The web is always in
 	///                step with the display.
-	///   LOW_DPI      Fewer pixels and softer edges. Without it, drawing is at the display's full
-	///                density.
 	///
 	/// Returns false, without changing anything, once the window has opened (logged), or for a bit that
 	/// isn't a flag.
@@ -244,19 +241,35 @@ extension Api
 	[CLink]
 	public static extern uint32 wgf_window_get_flags();
 
-	/// Returns each open flag's answer: transparent, drawing at full density, in step with the
-	/// display, and MSAA requested.
+	/// Returns each open flag's answer: transparent, in step with the display, and MSAA requested.
 	[CLink]
 	public static extern bool wgf_window_is_transparent();
-
-	[CLink]
-	public static extern bool wgf_window_is_high_dpi();
 
 	[CLink]
 	public static extern bool wgf_window_is_vsync();
 
 	[CLink]
 	public static extern bool wgf_window_is_msaa();
+
+	/// Sets or gets the most pixels a logical pixel is drawn with along each axis (default: 0, no limit: the display's
+	/// full density). Call it before wgf_app_run.
+	///
+	/// A phone's display may have 2.6 pixels to a logical one, so 7 times as many to draw as at 1. A limit of 2 is a
+	/// little softer, with 60% of the pixels 2.6 has. The whole window is drawn so, 2D, text, and the UI too
+	/// (wgf_render_set_3d_scale is the 3D's alone), and the system enlarges it to the display.
+	///
+	/// - wgf_render_get_dpi_scale returns what is in use: the display's, or the limit where that is less. The window's
+	///   size, the pointer, and touches are in logical pixels, as they are without a limit.
+	/// - On the web and Android, any limit of 1 or more. On the web it holds as the page is zoomed too.
+	/// - On a desktop, 1 alone does anything, where the window system enlarges a window: Windows, not Linux.
+	///
+	/// Returns false, without changing anything, once the window has opened (logged), or for a limit below 1 that isn't
+	/// 0, or not finite.
+	[CLink]
+	public static extern bool wgf_window_set_max_dpi_scale(float scale);
+
+	[CLink]
+	public static extern float wgf_window_get_max_dpi_scale();
 
 	/// Returns how many samples a pixel the window draws with: 1 without MSAA.
 	///
