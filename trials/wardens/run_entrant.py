@@ -46,10 +46,10 @@ was woken after it finished.
 
 A run is a trial build of quiet-turn's (`quiet-turn build --trial`, ~/.local/bin; --who names the
 run's session, libwgf-beef by default): up to 3 trials run at once, beside builds and never during a
-machine turn (Rob, 2026-12-11; libwgf's runner queued each trial for the whole machine, c5cb6e4b).
+local turn (Rob, 2026-12-11; libwgf's runner queued each trial for the whole machine, c5cb6e4b).
 --expect is 45 minutes, a run having taken about 20. Its wall-clock time is therefore not
 comparable with a run that had the machine to itself: note how many trials ran beside it. Where
-quiet-turn isn't installed, or the caller holds the machine's turn already (QUIET_TURN_HELD), it
+quiet-turn isn't installed, or the caller holds the local turn already (QUIET_TURN_HELD), it
 runs at once.
 
 --command runs a shell command in the entrant's environment in place of claude, to check the
@@ -263,7 +263,7 @@ def main():
     parser.add_argument('--who', default='libwgf-beef', help="the session the run is quiet-turn's (libwgf-beef's by default)")
     args = parser.parse_args()
     queue = shutil.which('quiet-turn')
-    if (queue and not args.command and 'machine' not in os.environ.get('QUIET_TURN_HELD', '').split(',')
+    if (queue and not args.command and 'local' not in os.environ.get('QUIET_TURN_HELD', '').split(',')
             and not os.environ.get('WARDENS_QUEUED')):
         os.environ['WARDENS_QUEUED'] = '1'   # the runner quiet-turn starts doesn't queue again
         os.execv(queue, [queue, 'build', '--trial', '--who', args.who, '--expect', '45', '--note', f'Wardens entrant {args.entrant.name}', '--',
