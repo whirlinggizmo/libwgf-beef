@@ -50,6 +50,8 @@ libwgf-zenc.
     in fog, with a haze and a mist on its floor to turn on and off (`wgf_layer3d_set_linear_fog`).
   - `gfx-light-volume/`: libwgf's C example of that name, ported the same way: 12 rooms with 72 lamps,
     baked into a grid that lights what moves through them (`wgf_light_volume_bake`), or live.
+  - `gfx-particles/`: libwgf's C example of that name, ported the same way: a fountain, sparks, a campfire,
+    confetti, and more (`wgf_emitter3d`, `wgf_emitter2d`), and a shockwave thrown outward (`wgf_emitter3d_set_normal_velocity`).
 
 ## How the types cross
 
